@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # NEXT_PUBLIC_* values are intentionally inlined into the client bundle by
+  # Next.js, so they are expected in build output. Real secrets (e.g.
+  # SUPABASE_SERVICE_ROLE_KEY, PAYSTACK_SECRET_KEY) are still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY"
