@@ -1,0 +1,227 @@
+'use client'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { supabase } from '../../lib/supabaseClient'
+import AdminLayout from '../AdminLayout'
+import Vendors from './Vendors'
+import AdminOrders from './AdminOrders'
+import AdminProducts from './AdminProducts'
+import AdminPromotions from './AdminPromotions'
+import Announcements from './Announcements'
+import Inbox from './Inbox'
+import PlatformSettings from './PlatformSettings'
+import TwoStep from './TwoStep'
+import DeliveryPayouts from './DeliveryPayouts'
+
+
+function naira(value) {
+  return '₦' + Math.round(Number(value) || 0).toLocaleString()
+}
+
+export default function Admin() {
+  const router = useRouter()
+  const [active, setActive] = useState('overview')
+  const [loading, setLoading] = useState(true)
+  const [denied, setDenied] = useState(false)
+  const [stepNeeded, setStepNeeded] = useState(null)
+  const [stats, setStats] = useState(null)
+
+  useEffect(() => {
+    async function init() {
+      const { data: userData } = await supabase.auth.getUser()
+      if (!userData?.user) {
+        router.push('/login')
+        return
+      }
+
+      const { data: adminRow } = await supabase
+        .from('admins')
+        .select('user_id')
+        .eq('user_id', userData.user.id)
+        .maybeSingle()
+
+      if (!adminRow) {
+        setDenied(true)
+        setLoading(false)
+        return
+      }
+
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+      if (!aal || aal.currentLevel !== 'aal2') {
+        setStepNeeded(aal && aal.nextLevel === 'aal2' ? 'verify' : 'enroll')
+        setLoading(false)
+        return
+      }
+
+      await loadStats()
+      setLoading(false)
+    }
+    init()
+  }, [])
+
+  async function loadStats() {
+    const { data: vendors } = await supabase.from('vendors').select('id, is_approved, subscription_expires_at')
+    const { data: orders } = await supabase.from('orders').select('id, total_amount, delivery_fee, status')
+    const { data: items } = await supabase.from('order_items').select('order_id, quantity, price_at_purchase')
+    const { data: promos } = await supabase.from('promotions').select('id, status, promotion_price, ends_at')
+    const { count: productCount } = await supabase.from('products').select('id', { count: 'exact', head: true })
+    const { count: owedCount } = await supabase
+      .from('free_delivery_grants')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'owed')
+    const now = new Date()
+    const soon = new Date()
+    soon.setDate(soon.getDate() + 7)
+
+    const vendorList = vendors || []
+    const orderList = orders || []
+    const itemList = items || []
+    const promoList = promos || []
+
+    const itemTotals = {}
+    for (const i of itemList) {
+      itemTotals[i.order_id] = (itemTotals[i.order_id] || 0) + Number(i.price_at_purchase) * i.quantity
+    }
+
+    let serviceFees = 0
+    for (const o of orderList) {
+      if (itemTotals[o.id] === undefined) continue
+      const fee = Number(o.total_amount || 0) - Number(o.delivery_fee || 0) - itemTotals[o.id]
+      if (fee > 0) serviceFees += fee
+    }
+
+    const subscribed = (v) => v.subscription_expires_at && new Date(v.subscription_expires_at) > now
+
+    setStats({
+      totalVendors: vendorList.length,
+      pendingVendors: vendorList.filter((v) => !v.is_approved).length,
+      activeShops: vendorList.filter((v) => v.is_approved && subscribed(v)).length,
+      expiringSoon: vendorList.filter((v) => v.is_approved && subscribed(v) && new Date(v.subscription_expires_at) < soon).length,
+      totalOrders: orderList.length,
+      inProgress: orderList.filter((o) => !['completed', 'cancelled', 'refunded'].includes(o.status)).length,
+      paidByCustomers: orderList.reduce((sum, o) => sum + Number(o.total_amount || 0), 0),
+      serviceFees,
+      promoFees: promoList.reduce((sum, p) => sum + Number(p.promotion_price || 0), 0),
+      livePromos: promoList.filter((p) => p.status === 'active' && (!p.ends_at || new Date(p.ends_at) > now)).length,
+      totalProducts: productCount || 0,
+      owedGrants: owedCount || 0
+    })
+  }
+
+  async function handleLogout() {
+    await supabase.auth.signOut()
+    router.push('/')
+  }
+
+  if (loading) {
+    return <p className="text-muted" style={{ textAlign: 'center', marginTop: 60 }}>Loading admin panel...</p>
+  }
+  if (stepNeeded) {
+    return <TwoStep mode={stepNeeded} onDone={() => window.location.reload()} onLogout={handleLogout} />
+  }
+  if (denied) {
+    return (
+      <div className="container narrow" style={{ textAlign: 'center', marginTop: 80 }}>
+        <div className="card">
+          <h2 style={{ color: 'var(--ink)' }}>Access denied</h2>
+          <p className="text-muted">This area is for DUZA admins only.</p>
+          <a href="/store" className="btn" style={{ display: 'inline-block', marginTop: 12 }}>Back to the Shop</a>
+        </div>
+      </div>
+    )
+  }
+  const cardTargets = {
+    'Total Vendors': 'vendors',
+    'Active Shops': 'vendors',
+    'Subscriptions Ending in 7 Days': 'vendors',
+    'Total Products': 'products',
+    'Total Orders': 'orders',
+    'Orders In Progress': 'orders',
+    'Paid by Customers': 'orders',
+    'Service Fees Earned': 'orders',
+    'Promotion Fees': 'promotions',
+    'Live Promotions': 'promotions'
+  }
+  const shopCards = [
+    { label: 'Total Vendors', value: stats.totalVendors, icon: '🏪' },
+    { label: 'Active Shops', value: stats.activeShops, icon: '✅' },
+    { label: 'Subscriptions Ending in 7 Days', value: stats.expiringSoon, icon: '⏳' },
+    { label: 'Total Products', value: stats.totalProducts, icon: '📦' }
+  ]
+
+  const moneyCards = [
+    { label: 'Total Orders', value: stats.totalOrders, icon: '🧾' },
+    { label: 'Orders In Progress', value: stats.inProgress, icon: '🚚' },
+    { label: 'Paid by Customers', value: naira(stats.paidByCustomers), icon: '💰' },
+    { label: 'Service Fees Earned', value: naira(stats.serviceFees), icon: '🏦' },
+    { label: 'Promotion Fees', value: naira(stats.promoFees), icon: '⭐' },
+    { label: 'Live Promotions', value: stats.livePromos, icon: '📣' }
+  ]
+
+  return (
+    <AdminLayout
+      active={active}
+      setActive={setActive}
+      onLogout={handleLogout}
+      badges={{ vendors: stats ? stats.pendingVendors : 0, payouts: stats ? stats.owedGrants : 0 }}
+    >
+      {active === 'overview' && (
+        <div>
+          <h1 style={{ color: 'var(--ink)' }}>Admin Overview</h1>
+          <p className="text-muted" style={{ marginBottom: 24 }}>How DUZA is doing right now.</p>
+
+          {stats.pendingVendors > 0 && (
+            <div className="card" style={{ marginBottom: 20, borderLeft: '4px solid #d4a62a', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <div>
+                <strong style={{ color: 'var(--ink)' }}>
+                  {stats.pendingVendors} {stats.pendingVendors === 1 ? 'shop is' : 'shops are'} waiting for approval
+                </strong>
+                <p className="text-muted" style={{ fontSize: 14, margin: '4px 0 0' }}>
+                  Their products stay hidden from the Shop until you approve them.
+                </p>
+              </div>
+              <button onClick={() => setActive('vendors')} className="btn" style={{ padding: '8px 14px', fontSize: 13 }}>
+                Review vendors
+              </button>
+            </div>
+          )}
+
+          <p className="section-label">SHOPS</p>
+          <div className="grid" style={{ marginBottom: 24 }}>
+            {shopCards.map((card) => (
+              <div key={card.label} className="card" onClick={() => setActive(cardTargets[card.label])} style={{ borderTop: '4px solid #d4a62a', cursor: 'pointer' }}>
+                <div style={{ fontSize: 26, marginBottom: 6 }}>{card.icon}</div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>{card.value}</div>
+                <div className="text-muted" style={{ fontSize: 13 }}>{card.label}</div>
+              </div>
+            ))}
+          </div>
+
+          <p className="section-label">SALES AND EARNINGS</p>
+          <div className="grid">
+            {moneyCards.map((card) => (
+              <div key={card.label} className="card" onClick={() => setActive(cardTargets[card.label])} style={{ borderTop: '4px solid #d4a62a', cursor: 'pointer' }}>
+                <div style={{ fontSize: 26, marginBottom: 6 }}>{card.icon}</div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>{card.value}</div>
+                <div className="text-muted" style={{ fontSize: 13 }}>{card.label}</div>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-muted" style={{ fontSize: 12, marginTop: 14 }}>
+            Service fees are worked out from each order's items. Vendor subscription payments are not recorded in the database yet, so they are not counted here. Check your Paystack dashboard for the full money picture.
+          </p>
+        </div>
+      )}
+
+      {active === 'vendors' && <Vendors onChange={loadStats} />}
+      {active === 'orders' && <AdminOrders onChange={loadStats} />}
+      {active === 'payouts' && <DeliveryPayouts onChange={loadStats} />} 
+      {active === 'products' && <AdminProducts />}
+      {active === 'promotions' && <AdminPromotions onChange={loadStats} />}
+      {active === 'announcements' && <Announcements />}
+      {active === 'inbox' && <Inbox />}
+       {active === 'settings' && <PlatformSettings />}
+          </AdminLayout>
+  )
+}

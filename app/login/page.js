@@ -1,0 +1,290 @@
+'use client'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { supabase } from '../../lib/supabaseClient'
+
+function Icon({ name }) {
+  const common = {
+    width: 20,
+    height: 20,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round'
+  }
+  if (name === 'mail') {
+    return (
+      <svg {...common}>
+        <rect x="3" y="5" width="18" height="14" rx="2" />
+        <path d="M3 7l9 6 9-6" />
+      </svg>
+    )
+  }
+  if (name === 'lock') {
+    return (
+      <svg {...common}>
+        <rect x="5" y="11" width="14" height="9" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </svg>
+    )
+  }
+  if (name === 'user') {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+      </svg>
+    )
+  }
+  if (name === 'store') {
+    return (
+      <svg {...common}>
+        <path d="M3 9l1-5h16l1 5" />
+        <path d="M4 9v11h16V9" />
+        <path d="M9 20v-6h6v6" />
+      </svg>
+    )
+  }
+  if (name === 'eye') {
+    return (
+      <svg {...common}>
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    )
+  }
+  return (
+    <svg {...common}>
+      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+      <line x1="1" y1="1" x2="23" y2="23" />
+    </svg>
+  )
+}
+
+export default function LoginPage() {
+  const router = useRouter()
+  const [role, setRole] = useState('customer')
+  const [mode, setMode] = useState('signup')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+  const [rememberEmail, setRememberEmail] = useState(false)
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const roleParam = params.get('role')
+    if (roleParam === 'vendor' || roleParam === 'customer') setRole(roleParam)
+
+    const savedEmail = localStorage.getItem('rememberedEmail')
+    if (savedEmail) {
+      setEmail(savedEmail)
+      setRememberEmail(true)
+      setMode('login')
+    }
+  }, [])
+
+  function saveRememberedEmail(value) {
+    if (rememberEmail) {
+      localStorage.setItem('rememberedEmail', value)
+    } else {
+      localStorage.removeItem('rememberedEmail')
+    }
+  }
+
+  function friendlyError(text) {
+    const lower = (text || '').toLowerCase()
+    if (lower.includes('invalid login credentials')) return 'Email or password is not correct.'
+    if (lower.includes('rate limit') || lower.includes('security purposes') || lower.includes('too many')) {
+      return 'Too many attempts. Please wait a minute and try again.'
+    }
+    if (lower.includes('email not confirmed')) {
+      return 'This account still needs its email confirmed. Please contact the DUZA team.'
+    }
+    return text
+  }
+
+  function onEnter(e, action) {
+    if (e.key === 'Enter') action()
+  }
+
+  function goMode(next) {
+    setMode(next)
+    setPassword('')
+    setConfirmPassword('')
+    setMessage('')
+  }
+
+  function handleSignUp() {
+    setMessage('')
+    const cleanEmail = email.trim().toLowerCase()
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setMessage('Please enter a valid email address.')
+      return
+    }
+    if (password.length < 8) {
+      setMessage('Your password must be at least 8 characters.')
+      return
+    }
+    if (password !== confirmPassword) {
+      setMessage('The two passwords do not match.')
+      return
+    }
+    saveRememberedEmail(cleanEmail)
+    sessionStorage.setItem('pendingSignup', JSON.stringify({ email: cleanEmail, password, role }))
+    router.push('/terms?role=' + role)
+  }
+
+  async function handleLogin() {
+    setMessage('')
+    sessionStorage.removeItem('pendingSignup')
+    const cleanEmail = email.trim()
+    if (!cleanEmail || !password) {
+      setMessage('Please enter your email and password.')
+      return
+    }
+    setBusy(true)
+    const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password })
+    setBusy(false)
+    if (error) {
+      setMessage(friendlyError(error.message))
+      return
+    }
+    saveRememberedEmail(cleanEmail)
+    router.push('/terms?role=' + role)
+  }
+
+  return (
+    <div className="auth-page">
+      <div className="auth-swoosh a" />
+      <div className="auth-swoosh b" />
+
+      <div className="auth-wrap">
+        <div className="auth-logo">DUZA</div>
+        <div className="auth-tag">Your Local Marketplace</div>
+        <div className="auth-sub">SHOP · SELL · GROW</div>
+
+        <div className="auth-card">
+          <div className="auth-seg">
+            <button type="button" className={role === 'customer' ? 'on' : ''} onClick={() => setRole('customer')}>
+              <Icon name="user" /> Customer
+            </button>
+            <button type="button" className={role === 'vendor' ? 'on' : ''} onClick={() => setRole('vendor')}>
+              <Icon name="store" /> Vendor
+            </button>
+          </div>
+
+          <h1>{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h1>
+          <p className="auth-lead">
+            {mode === 'signup'
+              ? role === 'vendor'
+                ? 'Start selling to customers in your location'
+                : 'Join your local marketplace'
+              : 'Log in to your marketplace'}
+          </p>
+
+          <div className="auth-field">
+            <span className="auth-field-icon"><Icon name="mail" /></span>
+            <input
+              type="email"
+              autoComplete="email"
+              placeholder="Email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div className="auth-field">
+            <span className="auth-field-icon"><Icon name="lock" /></span>
+            <input
+              type={showPassword ? 'text' : 'password'}
+              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              placeholder={mode === 'signup' ? 'Create a password (8+ characters)' : 'Password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e) => onEnter(e, mode === 'login' ? handleLogin : handleSignUp)}
+            />
+            <button
+              type="button"
+              className="auth-eye"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              <Icon name={showPassword ? 'eyeOff' : 'eye'} />
+            </button>
+          </div>
+
+          {mode === 'signup' && (
+            <div className="auth-field">
+              <span className="auth-field-icon"><Icon name="lock" /></span>
+              <input
+                type={showConfirm ? 'text' : 'password'}
+                autoComplete="new-password"
+                placeholder="Confirm password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                onKeyDown={(e) => onEnter(e, handleSignUp)}
+              />
+              <button
+                type="button"
+                className="auth-eye"
+                aria-label={showConfirm ? 'Hide password' : 'Show password'}
+                onClick={() => setShowConfirm(!showConfirm)}
+              >
+                <Icon name={showConfirm ? 'eyeOff' : 'eye'} />
+              </button>
+            </div>
+          )}
+
+          <div className="auth-row">
+            <label className="auth-check">
+              <input type="checkbox" checked={rememberEmail} onChange={(e) => setRememberEmail(e.target.checked)} />
+              Remember me
+            </label>
+            {mode === 'login' && (
+              <a onClick={() => setMessage('Password reset by email is coming soon.')}>Forgot password?</a>
+            )}
+          </div>
+
+          {mode === 'signup' ? (
+            <>
+              <button type="button" className="auth-btn" onClick={handleSignUp}>Create Account</button>
+              <p className="auth-hint">Next you'll read and accept the terms. Your account is created when you accept.</p>
+            </>
+          ) : (
+            <button type="button" className="auth-btn" onClick={handleLogin} disabled={busy}>
+              {busy ? 'Logging in...' : 'Log In'}
+            </button>
+          )}
+
+          <div className="auth-or"><span>or continue with</span></div>
+
+          <button type="button" className="auth-ghost" onClick={() => setMessage('Google sign-in is coming soon.')}>
+            <span className="g-mark">G</span> Continue with Google
+          </button>
+
+          {message && <p className="auth-msg">{message}</p>}
+
+          <div className="auth-links">
+            {mode === 'login' ? (
+              <p>New here? <a onClick={() => goMode('signup')}>Create an account</a></p>
+            ) : (
+              <p>Already have an account? <a onClick={() => goMode('login')}>Log in</a></p>
+            )}
+            <p>
+              {role === 'vendor' ? 'Shopping instead? ' : 'Are you a vendor? '}
+              <a onClick={() => setRole(role === 'vendor' ? 'customer' : 'vendor')}>
+                {role === 'vendor' ? 'Continue as customer' : mode === 'login' ? 'Sign in as vendor' : 'Sign up as vendor'}
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
