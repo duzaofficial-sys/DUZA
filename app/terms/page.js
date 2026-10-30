@@ -123,6 +123,18 @@ export default function Terms() {
     }
 
     sessionStorage.removeItem('pendingSignup')
+        try {
+      const stored = JSON.parse(localStorage.getItem('duzaRef') || 'null')
+      if (stored && stored.code && Date.now() - stored.at < 30 * 24 * 60 * 60 * 1000) {
+        const { data: sessionData } = await supabase.auth.getSession()
+        await fetch('/api/referral/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sessionData?.session?.access_token },
+          body: JSON.stringify({ code: stored.code })
+        })
+      }
+      localStorage.removeItem('duzaRef')
+    } catch (e) {}
     goNext(uid, role)
   }
 

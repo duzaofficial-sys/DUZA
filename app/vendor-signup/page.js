@@ -90,23 +90,34 @@ export default function VendorSignup() {
     const trialEnd = new Date()
     trialEnd.setMonth(trialEnd.getMonth() + 1)
 
-    const { error } = await supabase.from('vendors').insert({
-      user_id: userId,
-      name: businessName,
-      email,
-      phone,
-      description,
-      full_name: fullName,
-      business_category: category,
-      university: uni.name,
-      university_town: uni.town,
-      university_state: uni.state,
-      business_area: businessArea,
-      business_address: businessAddress,
-      logo_url: logoUrl,
-      is_approved: false,
-      subscription_expires_at: trialEnd.toISOString()
-    })
+    const { data: created, error } = await supabase
+      .from('vendors')
+      .insert({
+        user_id: userId,
+        name: businessName,
+        description,
+        business_category: category,
+        university: uni.name,
+        university_town: uni.town,
+        university_state: uni.state,
+        business_area: businessArea,
+        logo_url: logoUrl,
+        is_approved: false,
+        subscription_expires_at: trialEnd.toISOString()
+      })
+      .select('id')
+      .single()
+
+    if (!error && created) {
+      const { error: privateError } = await supabase.from('vendor_private').insert({
+        vendor_id: created.id,
+        email,
+        phone,
+        full_name: fullName,
+        business_address: businessAddress
+      })
+      if (privateError) console.error('PRIVATE SAVE FAILED:', privateError)
+    }
 
     setSubmitting(false)
     if (error) {

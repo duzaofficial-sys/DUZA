@@ -3,6 +3,7 @@ import { admin, getUser, getSubaccount, paystackRequest } from '../../../../lib/
 import { getSettings, feeFor, freeDeliveryAvailable } from '../../../../lib/settings'
 import { findLocation } from '../../../locations'
 import { isLaunchOpen } from '../../../launch'
+import { creditAvailable } from '../../../../lib/rewards'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
@@ -199,7 +200,8 @@ export async function POST(req) {
 
   const online = deliveryFee - promoDelivery
   const rider = 0
-  const total = subtotal + fee + online
+  const creditUsed = Math.min(await creditAvailable(user.id), fee)
+  const total = subtotal + fee - creditUsed + online
 
   const subaccount = await getSubaccount(vendorId)
   if (!subaccount) return fail('This shop has not set up payments yet. Please try again later.')
@@ -218,6 +220,7 @@ export async function POST(req) {
       service_fee: fee,
       delivery_charge: online,
       rider_fee: rider,
+      credit_used: creditUsed,
       total,
       method,
       details,
@@ -240,7 +243,7 @@ export async function POST(req) {
       currency: 'NGN',
       callback_url: origin + '/checkout/complete?reference=' + reference,
       subaccount,
-      transaction_charge: Math.round(fee * 100),
+      transaction_charge: Math.round((fee - creditUsed) * 100),
       bearer: 'subaccount',
       metadata: { checkout_id: checkout.id, vendor_id: vendorId, kind }
     })

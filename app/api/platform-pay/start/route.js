@@ -34,9 +34,25 @@ export async function POST(req) {
   let amount = 0
   let weeks = null
   let productId = null
+  let discountUsed = false
 
   if (kind === 'subscription') {
-  amount = settings.subscription_price
+    amount = settings.subscription_price
+     const { data: reward } = await admin
+       .from('vendor_rewards')
+      .select('discount_months_left')
+      .eq('vendor_id', vendor.id)
+      .maybeSingle()
+    if (reward && reward.discount_months_left > 0) {
+      const { data: pctRow } = await admin
+        .from('platform_settings')
+        .select('value')
+        .eq('key', 'vendor_discount_percent')
+        .maybeSingle()
+      const pct = pctRow ? Number(pctRow.value) : 50
+      amount = Math.round((amount * (100 - pct)) / 100)
+      discountUsed = true
+    }
   } else if (kind === 'promotion') {
     weeks = Number(body.weeks)
     if (!PROMOTION_WEEKS.includes(weeks)) return fail('Choose 1, 2 or 4 weeks.')
@@ -64,7 +80,8 @@ export async function POST(req) {
     kind,
     product_id: productId,
     weeks,
-    amount
+    amount,
+    discount_used: discountUsed
   })
   if (saveError) return fail('Could not start the payment. Please try again.', 500)
 

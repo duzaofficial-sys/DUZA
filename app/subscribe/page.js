@@ -8,6 +8,8 @@ export default function Subscribe() {
   const [paying, setPaying] = useState(false)
   const [message, setMessage] = useState('')
   const [price, setPrice] = useState(2000)
+  const [discountLeft, setDiscountLeft] = useState(0)
+  const [discountPct, setDiscountPct] = useState(50)  
   useEffect(() => {
     async function loadVendor() {
       const { data: priceRow } = await supabase.from('platform_settings').select('value').eq('key', 'subscription_price').maybeSingle()
@@ -16,10 +18,24 @@ export default function Subscribe() {
       if (userData?.user) {
         const { data: vendor } = await supabase
           .from('vendors')
-          .select('subscription_expires_at')
+          .select('id, subscription_expires_at')
           .eq('user_id', userData.user.id)
           .maybeSingle()
-        if (vendor) setExpires(vendor.subscription_expires_at)
+                if (vendor) {
+          setExpires(vendor.subscription_expires_at)
+          const { data: rw } = await supabase
+            .from('vendor_rewards')
+            .select('discount_months_left')
+            .eq('vendor_id', vendor.id)
+            .maybeSingle()
+          if (rw) setDiscountLeft(rw.discount_months_left || 0)
+          const { data: pctRow } = await supabase
+            .from('platform_settings')
+            .select('value')
+            .eq('key', 'vendor_discount_percent')
+            .maybeSingle()
+          if (pctRow) setDiscountPct(Number(pctRow.value))
+        }
       }
       setLoading(false)
     }
@@ -44,7 +60,7 @@ export default function Subscribe() {
     }
     window.location.href = result.url
   }
-
+  const payPrice = discountLeft > 0 ? Math.round((price * (100 - discountPct)) / 100) : price
   const active = expires && new Date(expires) > new Date()
 
   return (
@@ -58,8 +74,12 @@ export default function Subscribe() {
           </p>
         )}
         {message && <p style={{ fontSize: 13, color: 'var(--danger)', marginBottom: 10 }}>{message}</p>}
-        <button onClick={payNow} disabled={paying || loading} className="btn">
-          {paying ? 'Opening Paystack...' : active ? 'Add another month — ₦' + price.toLocaleString() : 'Pay ₦' + price.toLocaleString()}
+        {paying ? 'Opening Paystack...' : active ? 'Add another month — ₦' + payPrice.toLocaleString() : 'Pay ₦' + payPrice.toLocaleString()}
+        <button   discountLeft > 0 && (
+          <p style={{ fontSize: 14, color: 'var(--success)', marginBottom: 10 }}>
+            🎉 Referral reward: {discountPct}% off your next {discountLeft} payment{discountLeft === 1 ? '' : 's'}.
+          </p>
+        )
         </button>
       </div>
     </div>

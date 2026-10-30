@@ -12,7 +12,13 @@ const LIMITS = {
   subscription_price: [100, 100000],
   promotion_price_per_week: [50, 100000],
   free_delivery_slots: [0, 10000],
-  promo_min_order: [0, 100000]
+  promo_min_order: [0, 100000],
+  referrals_enabled: [0, 1],
+  referral_credit: [0, 5000],
+  referral_min_order: [0, 100000],
+  vendor_referral_target: [1, 1000],
+  vendor_reward_max_months: [1, 24],
+  vendor_discount_percent: [1, 90]
 }
 
 function fail(message, status = 400) {

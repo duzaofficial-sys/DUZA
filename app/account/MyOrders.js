@@ -178,7 +178,7 @@ export default function MyOrders({ userId, onChange }) {
             <div style={{ marginTop: 8 }}>
               {order.items.map((it) => (
                 <p key={it.id} style={{ fontSize: 14, margin: '2px 0' }}>
-                  {it.products?.name || 'Product'} × {it.quantity} — ₦{it.price_at_purchase}
+                  {it.products?.name || 'Product'}{it.variant_label ? ' (' + it.variant_label + ')' : ''} × {it.quantity} — ₦{it.price_at_purchase}
                 </p>
               ))}
             </div>
@@ -191,7 +191,7 @@ export default function MyOrders({ userId, onChange }) {
               )}
               {Number(order.promo_delivery_fee) > 0 && (
               <p style={{ fontSize: 13, margin: '10px 0 0', color: 'var(--success)' }}>
-                🎁 Free delivery, paid by DUZA.
+              🎁 Delivery: <s style={{ opacity: 0.6 }}>₦{Number(order.promo_delivery_fee).toLocaleString()}</s> FREE, paid by DUZA.
               </p>
             )}
               {Number(order.rider_fee) > 0 && (

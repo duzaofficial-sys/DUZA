@@ -52,7 +52,7 @@ export default function Cart() {
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
   const [feeRules, setFeeRules] = useState({ step: 50, tier: 5000 })
-  const [freePromo, setFreePromo] = useState({ eligible: false, min: 2000 })
+  const [freePromo, setFreePromo] = useState({ eligible: false, min: 2000, credit: 0 })
   const currentGroup = vendorGroups.find((g) => !completed[g.vendorId])
   const currentVendorId = currentGroup ? currentGroup.vendorId : null
 
@@ -104,13 +104,13 @@ export default function Cart() {
     }
     setFeeRules(rules)
   }
-    async function loadFreePromo() {
+  async function loadFreePromo() {
     const { data: sessionData } = await supabase.auth.getSession()
     const token = sessionData?.session?.access_token
     if (!token) return
     const res = await fetch('/api/promo/free-delivery', { headers: { Authorization: 'Bearer ' + token } })
     const result = await res.json().catch(() => ({}))
-    setFreePromo({ eligible: !!result.eligible, min: Number(result.min || 2000) })
+    setFreePromo({ eligible: !!result.eligible, min: Number(result.min || 2000), credit: Number(result.credit || 0) })
   }
   async function loadCart() {
     const saved = JSON.parse(localStorage.getItem('cart') || '[]')
@@ -479,7 +479,8 @@ if (done) {
   const totals = currentGroup ? groupTotals(currentGroup, feeRules) : { subtotal: 0, fee: 0 }
   const currentCount = currentGroup ? currentGroup.items.reduce((n, i) => n + i.quantity, 0) : 0
     const promoFree = isDelivery && useFixed && freePromo.eligible && fixedDeliveryFee > 0 && totals.subtotal >= freePromo.min
-  const payNow = totals.subtotal + totals.fee + (promoFree ? 0 : fixedDelivery)
+  const creditUse = Math.min(freePromo.credit || 0, totals.fee)
+  const payNow = totals.subtotal + totals.fee - creditUse + (promoFree ? 0 : fixedDelivery)
   const blocked =
     (currentGroup ? currentGroup.items.some((i) => i.unavailable) : false) || (isDelivery && !!buyerLocation && !canDeliver)
   const estimate = isDelivery ? estimateRange(vendorInfo?.delivery_days_min, vendorInfo?.delivery_days_max) : null
@@ -690,16 +691,28 @@ if (done) {
 
                 <Row label={'Subtotal (' + currentCount + ' item' + (currentCount === 1 ? '' : 's') + ')'} value={money(totals.subtotal)} />
                 <Row label="Service fee" value={money(totals.fee)} />
+                {creditUse > 0 && <Row label="DUZA credit" value={'−' + money(creditUse)} />}
                 {isDelivery && (
                   <Row
                     label="Delivery"
                     value={isQuote ? 'Set by the shop' : feePayment === 'on_arrival' ? money(riderFee) + ' to the rider' : money(fixedDelivery)}
                   />
                 )}
-                                {isDelivery && (
+                  {isDelivery && (
                   <Row
                     label="Delivery"
-                    value={isQuote ? 'Set by the shop' : promoFree ? 'FREE 🎁' : money(fixedDelivery)}
+                    value={
+                      isQuote ? (
+                        'Set by the shop'
+                      ) : promoFree ? (
+                        <span>
+                          <s style={{ opacity: 0.55, fontWeight: 400, marginRight: 8 }}>{money(fixedDeliveryFee)}</s>
+                          FREE 🎁
+                        </span>
+                      ) : (
+                        money(fixedDelivery)
+                      )
+                    }
                   />
                 )}
                 {promoFree && (

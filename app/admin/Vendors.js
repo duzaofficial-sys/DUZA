@@ -16,12 +16,24 @@ export default function Vendors({ onChange }) {
   async function load() {
     const { data } = await supabase.from('vendors').select('*').order('id', { ascending: false })
     const { data: payouts } = await supabase.from('vendor_payouts').select('vendor_id, paystack_subaccount_code')
+    const { data: privates } = await supabase
+      .from('vendor_private')
+      .select('vendor_id, email, phone, full_name, business_address')
     const ready = {}
     for (const p of payouts || []) {
       if (p.paystack_subaccount_code) ready[p.vendor_id] = p.paystack_subaccount_code
     }
+    const priv = {}
+    for (const p of privates || []) priv[p.vendor_id] = p
     setVendors(
-      (data || []).map((v) => ({ ...v, paystack_subaccount_code: ready[v.id] || v.paystack_subaccount_code || null }))
+      (data || []).map((v) => ({
+        ...v,
+        email: priv[v.id] ? priv[v.id].email : null,
+        phone: priv[v.id] ? priv[v.id].phone : null,
+        full_name: priv[v.id] ? priv[v.id].full_name : null,
+        business_address: priv[v.id] ? priv[v.id].business_address : null,
+        paystack_subaccount_code: ready[v.id] || null
+      }))
     )
     setLoading(false)
   }

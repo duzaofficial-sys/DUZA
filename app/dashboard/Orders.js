@@ -255,7 +255,7 @@ export default function Orders({ vendorId, onStatusChange }) {
               </p>
               {order.items.map((it) => (
                 <p key={it.id} style={{ fontSize: 14, margin: '2px 0' }}>
-                  {it.products?.name || 'Product'} × {it.quantity} — {money(it.price_at_purchase)}
+                  {it.products?.name || 'Product'}{it.variant_label ? ' (' + it.variant_label + ')' : ''} × {it.quantity} — {money(it.price_at_purchase)}
                 </p>
               ))}
             </div>

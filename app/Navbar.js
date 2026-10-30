@@ -404,6 +404,7 @@ export default function Navbar() {
 
                   <a href="/store">🛍️ Shop</a>
                   {!isAdmin && <a href="/wishlist">❤️ Wishlist</a>}
+                  {!isAdmin && <a href="/rewards">🎁 Rewards</a>}
 
                   {isAdmin && (
                     <a href="/admin">

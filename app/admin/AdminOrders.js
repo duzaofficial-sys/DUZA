@@ -194,7 +194,7 @@ export default function AdminOrders({ onChange }) {
           <div style={{ marginTop: 8 }}>
             {order.items.map((it) => (
               <p key={it.id} style={{ fontSize: 14, margin: '2px 0' }}>
-                {it.products?.name || 'Product'} × {it.quantity} — ₦{it.price_at_purchase}
+                {it.products?.name || 'Product'}{it.variant_label ? ' (' + it.variant_label + ')' : ''} × {it.quantity} — ₦{it.price_at_purchase}
               </p>
             ))}
             {order.items.length === 0 && (

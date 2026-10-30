@@ -6,6 +6,8 @@ import SmoothNav from './SmoothNav'
 import OnboardingTour from './OnboardingTour'
 import AccessGuard from "./AccessGuard";
 import CartGuard from './CartGuard'
+import RefCapture from './RefCapture'
+import Script from 'next/script'
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,12 +31,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Navbar />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: "try{if(localStorage.getItem('theme')==='dark'){document.documentElement.setAttribute('data-theme','dark')}}catch(e){}"
-          }}
-        />
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`try{if(localStorage.getItem('theme')==='dark'){document.documentElement.setAttribute('data-theme','dark')}}catch(e){}`}
+        </Script>
         <CartGuard />
+        <RefCapture />
         <SmoothNav />
         <OnboardingTour />
         <AccessGuard>{children}</AccessGuard>

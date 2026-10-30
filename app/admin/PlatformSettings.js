@@ -8,7 +8,11 @@ const FIELDS = [
   { key: 'subscription_price', label: 'Vendor subscription (per month)', hint: 'What a shop pays each month to stay open. In naira.' },
   { key: 'promotion_price_per_week', label: 'Promotion price (per week)', hint: 'What a shop pays to feature a product for a week. In naira.' },
   { key: 'free_delivery_slots', label: 'Free delivery: number of customers', hint: 'The first customers get free delivery on their first order. Set 0 to switch it off.' },
-  { key: 'promo_min_order', label: 'Free delivery: minimum items total', hint: 'An order needs at least this much in items to qualify. In naira.' }
+  { key: 'promo_min_order', label: 'Free delivery: minimum items total', hint: 'An order needs at least this much in items to qualify. In naira.' },
+    { key: 'referrals_enabled', label: 'Referral rewards (1 = on, 0 = off)', hint: 'Keep this at 0 until email confirmation is switched on.' },
+  { key: 'referral_credit', label: 'Referral credit per friend (naira)', hint: 'Added when the friend completes their first order.' },
+  { key: 'referral_min_order', label: 'Referral: minimum first order (naira)', hint: 'The friend needs at least this much in items.' },
+  { key: 'vendor_referral_target', label: 'Vendor reward: customers needed in a month', hint: 'Brings the 50% subscription discount.' }
 ]
 
 export default function PlatformSettings() {

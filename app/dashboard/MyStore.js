@@ -53,6 +53,16 @@ export default function MyStore({ vendorId }) {
         setLogoUrl(data.logo_url)
         setBannerUrl(data.banner_url)
       }
+      const { data: priv } = await supabase
+        .from('vendor_private')
+        .select('*')
+        .eq('vendor_id', vendorId)
+        .maybeSingle()
+      if (priv) {
+        setPhone(priv.phone || '')
+        setEmail(priv.email || '')
+        setBusinessAddress(priv.business_address || '')
+      }
       setLoading(false)
     }
     load()
@@ -105,13 +115,10 @@ export default function MyStore({ vendorId }) {
         name,
         description,
         business_category: category,
-        phone,
-        email,
         university: uni ? uni.name : universityName,
         university_town: uni ? uni.town : null,
         university_state: uni ? uni.state : null,
         business_area: businessArea,
-        business_address: businessAddress,
         opening_hours: openingHours,
         instagram_url: instagram,
         tiktok_url: TikTok,
@@ -126,6 +133,16 @@ export default function MyStore({ vendorId }) {
       setMessage('Error: ' + error.message)
       return
     }
+      await supabase.from('vendor_private').upsert(
+      {
+        vendor_id: vendorId,
+        email,
+        phone,
+        business_address: businessAddress,
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: 'vendor_id' }
+    )
     setLogoUrl(finalLogoUrl)
     setBannerUrl(finalBannerUrl)
     setLogoFile(null)
@@ -144,7 +161,7 @@ export default function MyStore({ vendorId }) {
           <h1 style={{ color: 'var(--ink)', marginBottom: 4 }}>My Store</h1>
           <p className="text-muted">Manage how your storefront looks and where customers find you.</p>
         </div>
-        <a href="/store" target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+        <a href={'/shop/' + vendorId} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
           View My Store ↗
         </a>
       </div>

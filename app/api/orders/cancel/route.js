@@ -84,16 +84,49 @@ export async function POST(req) {
     .select()
     .maybeSingle()
     await admin.from('free_delivery_grants').update({ status: 'void' }).eq('order_id', orderId).eq('status', 'owed')
-
+  if (order.payment_ref) {
+    const { data: usedRow } = await admin
+      .from('checkouts')
+      .select('credit_used')
+      .eq('reference', order.payment_ref)
+      .maybeSingle()
+    if (usedRow && Number(usedRow.credit_used) > 0) {
+      await admin.from('credit_ledger').insert({
+        user_id: order.buyer_id,
+        amount: Number(usedRow.credit_used),
+        kind: 'refund',
+        reference: order.payment_ref,
+        note: 'Returned from cancelled order #' + orderId
+      })
+    }
+  }
   // Put the stock back on the shelf
-  const { data: items } = await admin.from('order_items').select('product_id, quantity').eq('order_id', orderId)
+  const { data: items } = await admin
+    .from('order_items')
+    .select('product_id, quantity, variant_id')
+    .eq('order_id', orderId)
   for (const item of items || []) {
-    const { data: product } = await admin.from('products').select('stock').eq('id', item.product_id).maybeSingle()
-    if (product && product.stock !== null && product.stock !== undefined) {
-      await admin
-        .from('products')
-        .update({ stock: Number(product.stock) + Number(item.quantity) })
-        .eq('id', item.product_id)
+    if (item.variant_id) {
+      // A size/colour option: its stock goes back, and the product total follows automatically
+      const { data: variant } = await admin
+        .from('product_variants')
+        .select('stock')
+        .eq('id', item.variant_id)
+        .maybeSingle()
+      if (variant) {
+        await admin
+          .from('product_variants')
+          .update({ stock: Number(variant.stock) + Number(item.quantity) })
+          .eq('id', item.variant_id)
+      }
+    } else {
+      const { data: product } = await admin.from('products').select('stock').eq('id', item.product_id).maybeSingle()
+      if (product && product.stock !== null && product.stock !== undefined) {
+        await admin
+          .from('products')
+          .update({ stock: Number(product.stock) + Number(item.quantity) })
+          .eq('id', item.product_id)
+      }
     }
   }
 
