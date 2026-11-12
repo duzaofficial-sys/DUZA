@@ -4,6 +4,8 @@ import { supabase } from '../../lib/supabaseClient'
 import { categoryList } from '../categories'
 import { locationMatches, findLocation, stateEntryOf } from '../locations'
 import { LAUNCH_LOCATIONS, isLaunchOpen } from '../launch'
+import CategoryScroller from '../CategoryScroller'
+import { playSound } from '../sounds'
 
 const heroSlides = [
   { eyebrow: 'New Arrivals', title: 'Step into style', text: 'Fresh drops. Better prices. Just for you.', category: 'Fashion', art: '👟🧢' },
@@ -313,7 +315,7 @@ export default function Store() {
             effectivePrice: hasDiscount ? Number(p.discount_price) : Number(p.price),
             percentOff: hasDiscount ? Math.round((1 - Number(p.discount_price) / Number(p.price)) * 100) : 0,
             isNew: p.created_at ? now - new Date(p.created_at) < twoWeeks : false,
-            rating: r ? r.sum / r.count : null,
+            rating: r && r.count >= 3 ? r.sum / r.count : null,
             reviewCount: r ? r.count : 0
           }
         })
@@ -383,6 +385,7 @@ export default function Store() {
       })
     }
     localStorage.setItem('cart', JSON.stringify(cart))
+    playSound('pop')
     showToast('✅ ' + product.name + ' added to cart')
   }
 
@@ -579,39 +582,8 @@ export default function Store() {
           </div>
         </div>
 
-        <div className="cat-marquee">
-          <div className="cat-track">
-            {[...tiles, ...tiles].map((c, i) => {
-              const active = c.name === 'All' ? !category : category === c.name
-              const count = c.name === 'All' ? inLocation.length : counts[c.name] || 0
-              return (
-                <div
-                  key={c.name + i}
-                  className={i >= tiles.length ? 'cat-dup' : undefined}
-                  onClick={() => pickCategory(c.name)}
-                  style={{ flex: '0 0 104px', marginRight: 16, textAlign: 'center', cursor: 'pointer' }}
-                >
-                  <div style={{
-                    width: 76,
-                    height: 76,
-                    margin: '0 auto 8px',
-                    borderRadius: '50%',
-                    background: active ? '#d4a62a' : 'var(--gold-tint)',
-                    border: active ? '2px solid #0f3d2e' : '2px solid transparent',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 32,
-                    transition: 'transform 0.2s, background 0.2s'
-                  }}>
-                    {c.icon}
-                  </div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.2, minHeight: 30 }}>{c.name}</div>
-                  <div className="text-muted" style={{ fontSize: 11 }}>{count} items</div>
-                </div>
-              )
-            })}
-          </div>
+        <div className="cat-scroll-wrap">
+          <CategoryScroller tiles={tiles} category={category} counts={counts} total={inLocation.length} onPick={pickCategory} />
         </div>
         
         {/* Products */}
@@ -710,14 +682,34 @@ export default function Store() {
       <footer style={{ background: '#082a20', color: 'white', padding: '14px 0' }}>
         <div className="container" style={{ padding: '0 clamp(16px, 4vw, 64px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-            <span style={{ color: '#d4a62a', fontWeight: 800, fontSize: 18, letterSpacing: '0.1em' }}>DUZA</span>
+            <span
+  style={{
+    color: '#d4a62a',
+    fontWeight: 800,
+    fontSize: 18,
+    letterSpacing: '0.1cm',
+    cursor: 'pointer'
+  }}
+  onClick={() => window.open('https://linktr.ee/duza.app')}
+>
+  DUZA
+</span>
             <a href="/store" style={{ color: '#cfe3d9', fontSize: 13 }}>Shop</a>
             <a href="/cart" style={{ color: '#cfe3d9', fontSize: 13 }}>Cart</a>
             <a href="/account" style={{ color: '#cfe3d9', fontSize: 13 }}>My Account</a>
             <a href="/vendor-signup" style={{ color: '#cfe3d9', fontSize: 13 }}>Sell on DUZA</a>
           </div>
           <span style={{ color: '#9bb8aa', fontSize: 12 }}>© {new Date().getFullYear()} DUZA. All rights reserved.</span>
-                    <span style={{ color: '#9bb8aa', fontSize: 12 }}>Akanbid7 LABS.</span>
+          <span
+                style={{
+                  color: '#9bb8aa',
+                  fontSize: 12,
+                  cursor: 'pointer'
+                }}
+                onClick={() => window.open('https://linktr.ee/akanbid7labs')}
+              >
+                Akanbid7 LABS.
+          </span>
         </div>
       </footer>
 

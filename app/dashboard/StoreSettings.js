@@ -45,6 +45,9 @@ export default function StoreSettings({ vendorId }) {
   const [daysMax, setDaysMax] = useState('')
   const [deliveryMessage, setDeliveryMessage] = useState('')
   const [deliverySaving, setDeliverySaving] = useState(false)
+  const [showCompleted, setShowCompleted] = useState(true)
+  const [pageMessage, setPageMessage] = useState('')  
+
 
   const [notifyOrders, setNotifyOrders] = useState(true)
   const [notifyMessages, setNotifyMessages] = useState(true)
@@ -68,6 +71,7 @@ export default function StoreSettings({ vendorId }) {
         setMainLocation(data.university || '')
         setDaysMin(data.delivery_days_min ?? '')
         setDaysMax(data.delivery_days_max ?? '')
+        setShowCompleted(data.show_completed_orders !== false)        
       }
       const { data: payout } = await supabase
         .from('vendor_payouts')
@@ -136,7 +140,10 @@ export default function StoreSettings({ vendorId }) {
     }
     setSavedLast4(digits.slice(-4))
     setAccountNumber('')
-    setBankMessage('Payment details saved successfully.')
+        setBankMessage(
+      'Payment details saved.' +
+        (result.accountName ? ' Account name: ' + result.accountName + '. If this is not your name, change your details.' : '')
+    )
   }
 
   async function handleSaveDelivery() {
@@ -158,7 +165,11 @@ export default function StoreSettings({ vendorId }) {
     setDeliverySaving(false)
     setDeliveryMessage(error ? 'Error: ' + error.message : 'Delivery settings saved.')
   }
-
+  async function handleSavePage() {
+    setPageMessage('')
+    const { error } = await supabase.from('vendors').update({ show_completed_orders: showCompleted }).eq('id', vendorId)
+    setPageMessage(error ? 'Error: ' + error.message : 'Saved.')
+  }
   function handleSaveNotifications() {
     setNotifMessage('Notification preferences saved.')
   }
@@ -269,7 +280,7 @@ export default function StoreSettings({ vendorId }) {
             </div>
             {deliveryMode === 'fixed' && (
               <>
-                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>Fixed delivery fee for my own university (₦, 0 for free)</label>
+                <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>Delivery fee for big items I deliver myself, when I have not set a fee on the product (₦)</label>
                 <input className="input" type="number" value={deliveryFee} onChange={(e) => setDeliveryFee(e.target.value)} />
               </>
             )}
@@ -285,7 +296,20 @@ export default function StoreSettings({ vendorId }) {
           {deliverySaving ? 'Saving...' : 'Save Delivery Settings'}
         </button>
       </div>
-
+      {/* Store page */}
+      <div className="card" style={{ borderTop: '5px solid #d4a62a', marginBottom: 20 }}>
+        <p className="section-label">STORE PAGE</p>
+        <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>🏪 What customers see</h3>
+        <label style={{ display: 'block', marginBottom: 8 }}>
+          <input type="checkbox" checked={showCompleted} onChange={(e) => setShowCompleted(e.target.checked)} />
+          {' '}Show how many orders I have completed on my store page
+        </label>
+        <p className="text-muted" style={{ fontSize: 13, marginBottom: 12 }}>
+          Your rating always shows once you have 3 reviews, and only customers with a completed order can review.
+        </p>
+        {pageMessage && <p style={{ fontSize: 13, color: pageMessage.startsWith('Error') ? 'var(--danger)' : 'var(--success)', marginBottom: 10 }}>{pageMessage}</p>}
+        <button onClick={handleSavePage} className="btn btn-secondary">Save</button>
+      </div>
       {/* Notifications */}
       <div className="card" style={{ borderTop: '5px solid #d4a62a', marginBottom: 20 }}>
         <p className="section-label">NOTIFICATIONS</p>

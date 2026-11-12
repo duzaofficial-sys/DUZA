@@ -24,55 +24,110 @@ export default function AccountOverview({ userId, go }) {
   const [loading, setLoading] = useState(true)
   const freshRef = useRef(null)
 
-  useEffect(() => {
-    if (!userId) return
-    async function load() {
-      const { data: profile } = await supabase.from('profiles').select('full_name').eq('user_id', userId).maybeSingle()
+
+useEffect(() => {
+  if (!userId) return
+
+  let mounted = true
+
+  async function load() {
+    try {
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('user_id', userId)
+        .maybeSingle()
+
+      if (profileError) throw profileError
+
       const { data: userData } = await supabase.auth.getUser()
       const email = userData?.user?.email || ''
-      setName(profile?.full_name ? profile.full_name.split(' ')[0] : email.split('@')[0])
 
-      const { data: orderRows } = await supabase
+      if (!mounted) return
+
+      setName(profile?.full_name
+        ? profile.full_name.split(' ')[0]
+        : email.split('@')[0]
+      )
+
+      const { data: orderRows, error: orderError } = await supabase
         .from('orders')
         .select('id, total_amount, status, created_at')
         .eq('buyer_id', userId)
         .order('id', { ascending: false })
+
+      if (orderError) throw orderError
+
+      if (!mounted) return
+
       const rows = orderRows || []
       setOrders(rows)
 
       const latest = rows.slice(0, 4)
+
       if (latest.length > 0) {
-        const { data: items } = await supabase
+        const { data: items, error: itemsError } = await supabase
           .from('order_items')
           .select('order_id, quantity, products(name, images)')
           .in('order_id', latest.map((o) => o.id))
+
+        if (itemsError) throw itemsError
+
+        if (!mounted) return
+
         setRecent(
           latest.map((o) => {
             const mine = (items || []).filter((i) => i.order_id === o.id)
             const first = mine[0]
-            const image = first?.products?.images ? first.products.images.split(',').filter(Boolean)[0] : null
-            return { ...o, itemName: first?.products?.name || 'Your order', extra: Math.max(0, mine.length - 1), image }
+            const image = first?.products?.images
+              ? first.products.images.split(',').filter(Boolean)[0]
+              : null
+
+            return {
+              ...o,
+              itemName: first?.products?.name || 'Your order',
+              extra: Math.max(0, mine.length - 1),
+              image
+            }
           })
         )
       }
 
-      const { data: prods } = await supabase
+      const { data: prods, error: productsError } = await supabase
         .from('products')
         .select('id, name, price, discount_price, images, vendors!products_vendor_id_fkey(subscription_expires_at)')
         .eq('is_active', true)
         .eq('admin_hidden', false)
         .order('id', { ascending: false })
         .limit(24)
+
+      if (productsError) throw productsError
+
+      if (!mounted) return
+
       const now = new Date()
+
       setFresh(
         (prods || [])
-          .filter((p) => p.vendors?.subscription_expires_at && new Date(p.vendors.subscription_expires_at) > now)
+          .filter((p) => p.vendors?.subscription_expires_at &&
+            new Date(p.vendors.subscription_expires_at) > now)
           .slice(0, 10)
       )
-      setLoading(false)
+
+    } catch (error) {
+      console.error('ACCOUNT OVERVIEW LOAD FAILED:', error)
+    } finally {
+      if (mounted) setLoading(false)
     }
-    load()
-  }, [userId])
+  }
+
+  load()
+
+  return () => {
+    mounted = false
+  }
+}, [userId])
+
 
   const total = orders.length
   const delivered = orders.filter((o) => o.status === 'completed').length

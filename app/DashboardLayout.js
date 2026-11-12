@@ -21,6 +21,7 @@ const navItems = [
 export default function DashboardLayout({ active, setActive, onLogout, badges: baseBadges = {}, children }) {
   const [ordersToHandle, setOrdersToHandle] = useState(0)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [subEnds, setSubEnds] = useState(null)
 
   useEffect(() => {
     let alive = true
@@ -29,15 +30,16 @@ export default function DashboardLayout({ active, setActive, onLogout, badges: b
       if (!userData?.user) return
       const { data: vendor } = await supabase
         .from('vendors')
-        .select('id')
+        .select('id, subscription_expires_at')
         .eq('user_id', userData.user.id)
         .maybeSingle()
       if (!vendor) return
+      if (alive) setSubEnds(vendor.subscription_expires_at || null)
       const { count: pending } = await supabase
         .from('orders')
         .select('id', { count: 'exact', head: true })
         .eq('vendor_id', vendor.id)
-        .eq('status', 'pending')
+        .in('status', ['pending', 'confirmed', 'processing', 'ready_for_delivery'])
       const { count: waiting } = await supabase
         .from('delivery_requests')
         .select('id', { count: 'exact', head: true })
@@ -47,9 +49,11 @@ export default function DashboardLayout({ active, setActive, onLogout, badges: b
     }
     loadOrdersBadge()
     const timer = setInterval(loadOrdersBadge, 15000)
+    window.addEventListener('duza-notifs-changed', loadOrdersBadge)
     return () => {
       alive = false
       clearInterval(timer)
+      window.removeEventListener('duza-notifs-changed', loadOrdersBadge)
     }
   }, [active])
 
@@ -92,6 +96,13 @@ export default function DashboardLayout({ active, setActive, onLogout, badges: b
   }, [])
   const badges = { ...baseBadges, orders: ordersToHandle }
   const current = navItems.find((item) => item.key === active)
+    const subDays = subEnds ? Math.ceil((new Date(subEnds) - new Date()) / 86400000) : null
+  const subText = subEnds
+    ? subDays <= 0
+      ? 'Expired'
+      : 'Ends ' + new Date(subEnds).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+    : ''
+  const subWarn = subDays !== null && subDays <= 7
 
   return (
     <div className="vp-wrap">
@@ -123,7 +134,14 @@ export default function DashboardLayout({ active, setActive, onLogout, badges: b
             {badges[item.key] > 0 && <span className="vp-badge">{badges[item.key]}</span>}
           </div>
         ))}
-
+        <a href="/subscribe" className="vp-link">
+          💳 Subscription
+          {subText && (
+            <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 600, color: subWarn ? '#f59e0b' : 'inherit', opacity: subWarn ? 1 : 0.75 }}>
+              {subText}
+            </span>
+          )}
+        </a>
         <a href="/account" className="vp-link">🛍️ My Shopping</a>
 
         <div className="vp-logout" onClick={onLogout}>🚪 Logout</div>

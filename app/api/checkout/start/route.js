@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { admin, getUser, getSubaccount, paystackRequest } from '../../../../lib/serverTools'
-import { getSettings, feeFor, freeDeliveryAvailable } from '../../../../lib/settings'
+import { admin, getUser, paystackRequest } from '../../../../lib/serverTools'
+import { getSettings, feeFor, freeDeliveryAvailable, promoDiscountPercent } from '../../../../lib/settings'
 import { findLocation } from '../../../locations'
 import { isLaunchOpen } from '../../../launch'
 import { creditAvailable } from '../../../../lib/rewards'
@@ -46,7 +46,7 @@ async function priceLines(vendorId, rawLines) {
 
   const { data: products } = await admin
     .from('products')
-    .select('id, name, price, discount_price, stock, vendor_id, is_active, admin_hidden, has_variants')
+    .select('id, name, price, discount_price, stock, vendor_id, is_active, admin_hidden, has_variants, delivery_fee, vendor_delivers, vendor_delivery_fee')
     .in('id', [...new Set(lines.map((w) => w.productId))])
   const byId = {}
   for (const p of products || []) {
@@ -99,10 +99,29 @@ async function priceLines(vendorId, rawLines) {
       return { error: p.name + ' only has ' + p.stock + ' left.' }
     }
 
-    items.push({ product_id: p.id, variant_id: variantId, variant_label: variantLabel, name: p.name, quantity: w.qty, price })
+        items.push({
+      product_id: p.id, variant_id: variantId, variant_label: variantLabel, name: p.name, quantity: w.qty, price,
+      delivery_fee: p.delivery_fee, vendor_delivers: p.vendor_delivers, vendor_delivery_fee: p.vendor_delivery_fee
+    })
     subtotal += price * w.qty
   }
   return { items, subtotal }
+}
+// Who delivers, and what the delivery costs
+function deliveryRule(items, vendor, settings) {
+  const vendorItems = items.filter((i) => i.vendor_delivers)
+  if (vendorItems.length > 0) {
+    // A big product: the vendor delivers it, sets the fee and keeps it
+    const fees = vendorItems.map((i) => Number(i.vendor_delivery_fee ?? vendor.delivery_fee ?? 0))
+    return { mode: 'vendor', fee: Math.max(0, ...fees) }
+  }
+  const fees = items.map((i) =>
+    i.delivery_fee === null || i.delivery_fee === undefined ? settings.default_delivery_fee : Number(i.delivery_fee)
+  )
+  const base = Math.max(...fees)
+  const products = new Set(items.map((i) => i.product_id)).size
+  const extra = Math.max(0, products - 1) * settings.extra_item_delivery_fee
+  return { mode: 'logistics', fee: base + extra }
 }
 export async function POST(req) {
   const user = await getUser(req)
@@ -170,7 +189,7 @@ export async function POST(req) {
     const location = clean(body.location)
     const loc = findLocation(location)
     const sameCampus = !!loc && loc.type === 'campus' && location === vendor.university
-    if (!sameCampus || vendor.delivery_fee_mode === 'quote') {
+    if (!sameCampus) {
       return fail('For your location, please send a delivery request so the shop can set the fee.')
     }
     details = {
@@ -182,7 +201,7 @@ export async function POST(req) {
     if (!details.name || !details.phone || !details.address) {
       return fail('Please fill in your name, phone number and delivery address.')
     }
-    deliveryFee = Number(vendor.delivery_fee || 0)
+    
   }
 
   const priced = await priceLines(vendorId, rawLines)
@@ -191,20 +210,44 @@ export async function POST(req) {
   const subtotal = priced.subtotal
   const settings = await getSettings()
   const fee = feeFor(subtotal, settings)
-  // Free delivery: DUZA pays the delivery fee for the first customers, on fixed-fee delivery orders
+  const rule = deliveryRule(priced.items, vendor, settings)
+  if (kind === 'cart' && method === 'delivery') {
+    if (rule.mode === 'vendor' && vendor.delivery_fee_mode === 'quote') {
+      return fail('For this item, please send a delivery request so the shop can set the fee.')
+    }
+    deliveryFee = rule.fee
+    details = { ...details, delivery_mode: rule.mode }
+  }
+  if (kind === 'request') details = { ...details, delivery_mode: 'vendor' }  
+  // Free delivery (and, for the first few customers, 5% off) is paid by DUZA
   let promoDelivery = 0
+  let promoDiscount = 0
   if (kind === 'cart' && method === 'delivery' && deliveryFee > 0 && subtotal >= settings.promo_min_order) {
-    if (await freeDeliveryAvailable(user.id, settings)) promoDelivery = deliveryFee
+    if (await freeDeliveryAvailable(user.id, settings)) {
+      promoDelivery = deliveryFee
+      const pct = await promoDiscountPercent(settings)
+      if (pct > 0) promoDiscount = Math.round((subtotal * pct) / 100)
+    }
   }
   if (promoDelivery > 0) details = { ...details, free_delivery: promoDelivery }
+  if (promoDiscount > 0) details = { ...details, promo_discount: promoDiscount }
 
-  const online = deliveryFee - promoDelivery
-  const rider = 0
+  // Paying the rider in cash on arrival: the customer hands over the delivery fee. A free-delivery promo overrides it.
+  const onArrival = feePayment === 'on_arrival' && promoDelivery === 0
+  const online = onArrival ? 0 : deliveryFee - promoDelivery
+  const rider = onArrival ? deliveryFee : 0
   const creditUsed = Math.min(await creditAvailable(user.id), fee)
-  const total = subtotal + fee - creditUsed + online
+  const total = subtotal + fee - creditUsed - promoDiscount + online
 
-  const subaccount = await getSubaccount(vendorId)
-  if (!subaccount) return fail('This shop has not set up payments yet. Please try again later.')
+  // Money now goes to DUZA's own account, but we still need the shop's bank details so DUZA can pay it out
+  const { data: payoutInfo } = await admin
+    .from('vendor_payouts')
+    .select('bank_code, account_number')
+    .eq('vendor_id', vendorId)
+    .maybeSingle()
+  if (!payoutInfo || !payoutInfo.bank_code || !payoutInfo.account_number) {
+    return fail('This shop has not added its bank details yet. Please try again later.')
+  }
 
   const reference = 'duza_' + crypto.randomUUID().replace(/-/g, '')
   const { data: checkout, error: insertError } = await admin
@@ -233,7 +276,7 @@ export async function POST(req) {
     return fail('Could not start the payment. Please try again.', 500)
   }
 
-  const origin = req.headers.get('origin') || new URL(req.url).origin
+  const origin = process.env.SITE_URL || req.headers.get('origin') || new URL(req.url).origin
   const init = await paystackRequest('/transaction/initialize', {
     method: 'POST',
     body: JSON.stringify({
@@ -242,9 +285,6 @@ export async function POST(req) {
       reference,
       currency: 'NGN',
       callback_url: origin + '/checkout/complete?reference=' + reference,
-      subaccount,
-      transaction_charge: Math.round((fee - creditUsed) * 100),
-      bearer: 'subaccount',
       metadata: { checkout_id: checkout.id, vendor_id: vendorId, kind }
     })
   })

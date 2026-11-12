@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '../../lib/supabaseClient'
 import AdminLayout from '../AdminLayout'
@@ -12,6 +12,13 @@ import Inbox from './Inbox'
 import PlatformSettings from './PlatformSettings'
 import TwoStep from './TwoStep'
 import DeliveryPayouts from './DeliveryPayouts'
+import PageLoader from '../PageLoader'
+import AdminReports from './AdminReports'
+import AdminReviews from './AdminReviews'
+import VendorPayouts from './VendorPayouts'
+import Logistics from './Logistics'
+import LogisticsPayouts, { MoneyOverview } from './LogisticsPayouts'
+import AdminRefunds from './AdminRefunds'
 
 
 function naira(value) {
@@ -25,6 +32,9 @@ export default function Admin() {
   const [denied, setDenied] = useState(false)
   const [stepNeeded, setStepNeeded] = useState(null)
   const [stats, setStats] = useState(null)
+  const [ready, setReady] = useState(false)
+  const [toasts, setToasts] = useState([])
+  const flaggedRef = useRef(null)  
 
   useEffect(() => {
     async function init() {
@@ -54,21 +64,34 @@ export default function Admin() {
       }
 
       await loadStats()
+      setReady(true)
       setLoading(false)
     }
     init()
   }, [])
 
   async function loadStats() {
+    const head = { count: 'exact', head: true }
     const { data: vendors } = await supabase.from('vendors').select('id, is_approved, subscription_expires_at')
     const { data: orders } = await supabase.from('orders').select('id, total_amount, delivery_fee, status')
     const { data: items } = await supabase.from('order_items').select('order_id, quantity, price_at_purchase')
     const { data: promos } = await supabase.from('promotions').select('id, status, promotion_price, ends_at')
-    const { count: productCount } = await supabase.from('products').select('id', { count: 'exact', head: true })
-    const { count: owedCount } = await supabase
-      .from('free_delivery_grants')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'owed')
+    const { count: productCount } = await supabase.from('products').select('id', head)
+    const { count: owedCount } = await supabase.from('free_delivery_grants').select('id', head).eq('status', 'owed')
+    const { count: reportsWaiting } = await supabase
+      .from('order_reports')
+      .select('id', head)
+      .eq('status', 'open')
+      .neq('last_sender_role', 'admin')
+    const { count: failedRefunds } = await supabase.from('orders').select('id', head).eq('refund_status', 'failed')
+    const { count: flaggedReviews } = await supabase.from('reviews').select('id', head).eq('flagged', true)
+    const { count: deliveriesToAssign } = await supabase
+      .from('deliveries')
+      .select('id', head)
+      .in('status', ['pending_assignment', 'failed'])
+    const { data: paySummary } = await supabase.rpc('admin_vendor_payout_summary')
+    const eligibleVendors = (paySummary || []).filter((v) => Number(v.eligible) + Number(v.adjustments) > 0).length
+
     const now = new Date()
     const soon = new Date()
     soon.setDate(soon.getDate() + 7)
@@ -104,17 +127,75 @@ export default function Admin() {
       promoFees: promoList.reduce((sum, p) => sum + Number(p.promotion_price || 0), 0),
       livePromos: promoList.filter((p) => p.status === 'active' && (!p.ends_at || new Date(p.ends_at) > now)).length,
       totalProducts: productCount || 0,
-      owedGrants: owedCount || 0
+      owedGrants: owedCount || 0,
+      reportsWaiting: reportsWaiting || 0,
+      failedRefunds: failedRefunds || 0,
+      flaggedReviews: flaggedReviews || 0,
+      deliveriesToAssign: deliveriesToAssign || 0,
+      eligibleVendors
     })
   }
 
+  function showToast(message, target) {
+    const id = Date.now() + Math.random()
+    setToasts((all) => [...all, { id, message, target }])
+    setTimeout(() => setToasts((all) => all.filter((t) => t.id !== id)), 7000)
+  }
+
+  // Listens live. Starts once the admin is fully logged in.
+  useEffect(() => {
+    if (!ready) return
+    const channel = supabase
+      .channel('admin-alerts')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'order_reports' }, (payload) => {
+        showToast('⚠️ New problem report on order #' + payload.new.order_id, 'orders')
+        loadStats()
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'report_messages' }, (payload) => {
+        if (payload.new.sender_role === 'admin') return
+        showToast('💬 New reply on a problem report', 'orders')
+        loadStats()
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'deliveries' }, (payload) => {
+        showToast('🛵 Order #' + payload.new.order_id + ' needs a rider', 'logistics')
+        loadStats()
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'deliveries' }, (payload) => {
+        const s = payload.new.status
+        if (s === 'picked_up') showToast('🛵 Order #' + payload.new.order_id + ' was picked up', 'logistics')
+        if (s === 'delivered') showToast('✅ Order #' + payload.new.order_id + ' was delivered', 'logistics')
+        if (s === 'failed') showToast('⚠️ Delivery failed for order #' + payload.new.order_id, 'logistics')
+        loadStats()
+      })
+      .subscribe()
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [ready])
+  useEffect(() => {
+    if (!ready) return
+    async function checkFlags() {
+      const { count } = await supabase
+        .from('reviews')
+        .select('id', { count: 'exact', head: true })
+        .eq('flagged', true)
+      const n = count || 0
+      if (flaggedRef.current !== null && n > flaggedRef.current) showToast('🚩 A shop flagged a review', 'reviews')
+      if (flaggedRef.current !== n) {
+        flaggedRef.current = n
+        setStats((s) => (s ? { ...s, flaggedReviews: n } : s))
+      }
+    }
+    const timer = setInterval(checkFlags, 20000)
+    return () => clearInterval(timer)
+  }, [ready])  
   async function handleLogout() {
     await supabase.auth.signOut()
     router.push('/')
   }
 
   if (loading) {
-    return <p className="text-muted" style={{ textAlign: 'center', marginTop: 60 }}>Loading admin panel...</p>
+   return <PageLoader label="Opening the admin panel" tips={[]} />
   }
   if (stepNeeded) {
     return <TwoStep mode={stepNeeded} onDone={() => window.location.reload()} onLogout={handleLogout} />
@@ -163,8 +244,30 @@ export default function Admin() {
       active={active}
       setActive={setActive}
       onLogout={handleLogout}
-      badges={{ vendors: stats ? stats.pendingVendors : 0, payouts: stats ? stats.owedGrants : 0 }}
+      badges={{
+        vendors: stats ? stats.pendingVendors : 0,
+        payouts: stats ? stats.owedGrants + stats.eligibleVendors : 0,
+        orders: stats ? stats.reportsWaiting + stats.failedRefunds : 0,
+        reviews: stats ? stats.flaggedReviews : 0,
+        logistics: stats ? stats.deliveriesToAssign : 0,
+        refunds: stats ? stats.refundsWaiting : 0,                
+      }}
     >
+          <div style={{ position: 'fixed', top: 16, right: 16, zIndex: 9999, display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {toasts.map((t) => (
+          <div
+            key={t.id}
+            onClick={() => {
+              setActive(t.target)
+              setToasts((all) => all.filter((x) => x.id !== t.id))
+            }}
+            style={{ background: '#0f3d2e', color: '#fff', padding: '12px 16px', borderRadius: 10, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', cursor: 'pointer', fontSize: 14, maxWidth: 300 }}
+          >
+            {t.message}
+            <div style={{ fontSize: 12, opacity: 0.8, marginTop: 2 }}>Tap to open</div>
+          </div>
+        ))}
+      </div>  
       {active === 'overview' && (
         <div>
           <h1 style={{ color: 'var(--ink)' }}>Admin Overview</h1>
@@ -215,13 +318,29 @@ export default function Admin() {
       )}
 
       {active === 'vendors' && <Vendors onChange={loadStats} />}
-      {active === 'orders' && <AdminOrders onChange={loadStats} />}
-      {active === 'payouts' && <DeliveryPayouts onChange={loadStats} />} 
+      {active === 'orders' && (
+        <>
+          <AdminReports onChange={loadStats} />
+          <AdminOrders onChange={loadStats} />
+        </>
+      )}
+      {active === 'payouts' && (
+        <>
+          <MoneyOverview />
+          <VendorPayouts onChange={loadStats} />
+          <LogisticsPayouts onChange={loadStats} />
+          <div style={{ height: 30 }} />
+          <DeliveryPayouts onChange={loadStats} />
+        </>
+      )}
       {active === 'products' && <AdminProducts />}
       {active === 'promotions' && <AdminPromotions onChange={loadStats} />}
       {active === 'announcements' && <Announcements />}
       {active === 'inbox' && <Inbox />}
-       {active === 'settings' && <PlatformSettings />}
+      {active === 'reviews' && <AdminReviews onChange={loadStats} />}      
+      {active === 'settings' && <PlatformSettings />}
+      {active === 'logistics' && <Logistics onChange={loadStats} />}      
+      {active === 'refunds' && <AdminRefunds onChange={loadStats} />}    
           </AdminLayout>
   )
 }

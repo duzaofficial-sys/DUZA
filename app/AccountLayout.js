@@ -5,7 +5,8 @@ const navItems = [
   { key: 'orders', label: 'My Orders', icon: '🧾' },
   { key: 'messages', label: 'Messages', icon: '💬' },
   { key: 'profile', label: 'My Profile', icon: '👤' },
-  { key: 'settings', label: 'Account Settings', icon: '⚙️' }
+  { key: 'settings', label: 'Account Settings', icon: '⚙️' },
+  { key: 'reviews', label: 'Reviews', icon: '📝' },
 ]
 
 export default function AccountLayout({ active, setActive, onLogout, badges = {}, children }) {

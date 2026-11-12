@@ -6,6 +6,7 @@ import CartRunner from '../CartRunner'
 import LocationSelect from '../LocationSelect'
 import { findLocation, locationMatches } from '../locations'
 import { LAUNCH_LOCATIONS, isLaunchOpen } from '../launch'
+import PageLoader from '../PageLoader'
 
 function money(value) {
   return '₦' + Number(value || 0).toLocaleString()
@@ -21,7 +22,20 @@ function groupTotals(group, rules) {
   const subtotal = group.items.reduce((sum, i) => sum + i.price * i.quantity, 0)
   return { subtotal, fee: calculateFee(subtotal, rules) }
 }
-
+// Who delivers, and what the delivery costs
+function deliveryRuleFor(group, defaults, vendorInfo) {
+  const items = group ? group.items : []
+  const vendorItems = items.filter((i) => i.vendorDelivers)
+  if (vendorItems.length > 0) {
+    const fees = vendorItems.map((i) => Number(i.vendorDeliveryFee ?? vendorInfo?.delivery_fee ?? 0))
+    return { mode: 'vendor', fee: Math.max(0, ...fees), base: 0, extra: 0, products: items.length }
+  }
+  const fees = items.map((i) => (i.deliveryFee === null || i.deliveryFee === undefined ? defaults.base : Number(i.deliveryFee)))
+  const base = fees.length ? Math.max(...fees) : defaults.base
+  const products = new Set(items.map((i) => i.id)).size
+  const extra = Math.max(0, products - 1) * defaults.extra
+  return { mode: 'logistics', fee: base + extra, base, extra, products }
+}
 function Row({ label, value }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10, fontSize: 15 }}>
@@ -52,7 +66,8 @@ export default function Cart() {
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
   const [feeRules, setFeeRules] = useState({ step: 50, tier: 5000 })
-  const [freePromo, setFreePromo] = useState({ eligible: false, min: 2000, credit: 0 })
+  const [deliveryDefaults, setDeliveryDefaults] = useState({ base: 800, extra: 250 })  
+  const [freePromo, setFreePromo] = useState({ eligible: false, min: 2000, credit: 0, discountPercent: 0 })
   const currentGroup = vendorGroups.find((g) => !completed[g.vendorId])
   const currentVendorId = currentGroup ? currentGroup.vendorId : null
 
@@ -60,14 +75,15 @@ export default function Cart() {
   const vendorLoc = vendorInfo?.university || ''
   const buyerLocInfo = findLocation(buyerLocation)
   const sameCampus = !!(buyerLocation && buyerLocation === vendorLoc && buyerLocInfo && buyerLocInfo.type === 'campus')
-  const alwaysQuote = vendorInfo?.delivery_fee_mode === 'quote'
+  const deliveryRule = deliveryRuleFor(currentGroup, deliveryDefaults, vendorInfo)
+  const alwaysQuote = deliveryRule.mode === 'vendor' && vendorInfo?.delivery_fee_mode === 'quote'
   const useFixed = isDelivery && sameCampus && !alwaysQuote
   const isQuote = isDelivery && !useFixed
   const coversBuyer = vendorInfo
     ? locationMatches(buyerLocation, [vendorLoc, ...(vendorInfo.service_locations || [])], vendorInfo.serves_all_locations)
     : true
   const canDeliver = isDelivery ? sameCampus || (!!buyerLocation && coversBuyer) : true
-  const fixedDeliveryFee = useFixed ? Number(vendorInfo?.delivery_fee || 0) : 0
+  const fixedDeliveryFee = useFixed ? deliveryRule.fee : 0
   const fixedDelivery = feePayment === 'on_arrival' ? 0 : fixedDeliveryFee
   const riderFee = feePayment === 'on_arrival' ? fixedDeliveryFee : 0
 
@@ -96,12 +112,18 @@ export default function Cart() {
     const { data } = await supabase
       .from('platform_settings')
       .select('key, value')
-      .in('key', ['service_fee_step', 'service_fee_tier'])
+      .in('key', ['service_fee_step', 'service_fee_tier', 'default_delivery_fee', 'extra_item_delivery_fee'])
     const rules = { step: 50, tier: 5000 }
     for (const row of data || []) {
       if (row.key === 'service_fee_step') rules.step = Number(row.value)
       if (row.key === 'service_fee_tier') rules.tier = Number(row.value)
     }
+      const dd = { base: 800, extra: 250 }
+    for (const row of data || []) {
+      if (row.key === 'default_delivery_fee') dd.base = Number(row.value)
+      if (row.key === 'extra_item_delivery_fee') dd.extra = Number(row.value)
+    }
+    setDeliveryDefaults(dd)
     setFeeRules(rules)
   }
   async function loadFreePromo() {
@@ -110,7 +132,12 @@ export default function Cart() {
     if (!token) return
     const res = await fetch('/api/promo/free-delivery', { headers: { Authorization: 'Bearer ' + token } })
     const result = await res.json().catch(() => ({}))
-    setFreePromo({ eligible: !!result.eligible, min: Number(result.min || 2000), credit: Number(result.credit || 0) })
+    setFreePromo({
+      eligible: !!result.eligible,
+      min: Number(result.min || 2000),
+      credit: Number(result.credit || 0),
+      discountPercent: Number(result.discountPercent || 0)
+    })
   }
   async function loadCart() {
     const saved = JSON.parse(localStorage.getItem('cart') || '[]')
@@ -118,7 +145,7 @@ export default function Cart() {
       const ids = [...new Set(saved.map((i) => i.id))]
       const { data: products } = await supabase
         .from('products')
-        .select('id, name, price, discount_price, stock, images, is_active, admin_hidden, has_variants')
+        .select('id, name, price, discount_price, stock, images, is_active, admin_hidden, has_variants, delivery_fee, vendor_delivers, vendor_delivery_fee')
         .in('id', ids)
       const info = {}
       for (const p of products || []) {
@@ -175,7 +202,10 @@ export default function Cart() {
             variantLabel,
             note,
             image: p.images ? p.images.split(',').filter(Boolean)[0] : null,
-            unavailable
+            unavailable,
+            deliveryFee: p.delivery_fee,
+            vendorDelivers: p.vendor_delivers,
+            vendorDeliveryFee: p.vendor_delivery_fee,  
           }
         }
         const existing = merged.find((m) => m.id === next.id && (m.variantId || null) === (next.variantId || null))
@@ -443,14 +473,7 @@ window.location.href = data.url
 }
 
 if (!loaded) {
-  return (
-    <p
-      className="text-muted"
-      style={{ textAlign: 'center', marginTop: 60 }}
-    >
-      Loading your cart...
-    </p>
-  )
+  return <PageLoader label="Getting your cart" />
 }
 
 if (done) {
@@ -478,9 +501,10 @@ if (done) {
   const itemCount = pending.reduce((n, g) => n + g.items.reduce((m, i) => m + i.quantity, 0), 0)
   const totals = currentGroup ? groupTotals(currentGroup, feeRules) : { subtotal: 0, fee: 0 }
   const currentCount = currentGroup ? currentGroup.items.reduce((n, i) => n + i.quantity, 0) : 0
-    const promoFree = isDelivery && useFixed && freePromo.eligible && fixedDeliveryFee > 0 && totals.subtotal >= freePromo.min
+  const promoFree = isDelivery && useFixed && freePromo.eligible && fixedDeliveryFee > 0 && totals.subtotal >= freePromo.min
   const creditUse = Math.min(freePromo.credit || 0, totals.fee)
-  const payNow = totals.subtotal + totals.fee - creditUse + (promoFree ? 0 : fixedDelivery)
+  const promoDiscount = promoFree ? Math.round((totals.subtotal * (freePromo.discountPercent || 0)) / 100) : 0
+  const payNow = totals.subtotal + totals.fee - creditUse - promoDiscount + (promoFree ? 0 : fixedDelivery)
   const blocked =
     (currentGroup ? currentGroup.items.some((i) => i.unavailable) : false) || (isDelivery && !!buyerLocation && !canDeliver)
   const estimate = isDelivery ? estimateRange(vendorInfo?.delivery_days_min, vendorInfo?.delivery_days_max) : null
@@ -616,16 +640,17 @@ if (done) {
                 {vendorInfo && (vendorInfo.offers_pickup || vendorInfo.offers_delivery) && (
                   <div style={{ marginBottom: 14 }}>
                     <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 6 }}>How would you like to receive this?</p>
-                    {vendorInfo.offers_pickup && (
-                      <label style={{ display: 'block', marginBottom: 6, fontSize: 14 }}>
-                        <input type="radio" name="delivery" checked={deliveryMethod === 'pickup'} onChange={() => setDeliveryMethod('pickup')} />
-                        {' '}Pickup (free)
-                      </label>
-                    )}
                     {vendorInfo.offers_delivery && (
                       <label style={{ display: 'block', fontSize: 14 }}>
                         <input type="radio" name="delivery" checked={deliveryMethod === 'delivery'} onChange={() => setDeliveryMethod('delivery')} />
                         {' '}Delivery
+                      </label>
+                    )}
+
+                    {vendorInfo.offers_pickup && (
+                      <label style={{ display: 'block', marginBottom: 6, fontSize: 14 }}>
+                        <input type="radio" name="delivery" checked={deliveryMethod === 'pickup'} onChange={() => setDeliveryMethod('pickup')} />
+                        {' '}Pickup (free)
                       </label>
                     )}
                   </div>
@@ -655,7 +680,7 @@ if (done) {
 
                     {canDeliver && buyerLocation && (
                       <>
-                        {/* <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 6 }}>How will you pay the delivery fee?</p>
+                        <p style={{ fontWeight: 600, fontSize: 14, marginBottom: 6 }}>How will you pay the delivery fee?</p>
                         <label style={{ display: 'block', marginBottom: 6, fontSize: 14 }}>
                           <input type="radio" name="feePay" checked={feePayment === 'online'} onChange={() => setFeePayment('online')} />
                           {' '}💳 Pay now, with my order
@@ -668,7 +693,7 @@ if (done) {
                           <p className="text-muted" style={{ fontSize: 12, marginBottom: 6 }}>
                             You hand the delivery fee to the rider when your order arrives. It is not part of what you pay now.
                           </p>
-                        )} */}
+                        )}
 
                         <p style={{ fontWeight: 600, fontSize: 14, margin: '14px 0 6px' }}>Where should we deliver?</p>
                         <input className="input" placeholder="Full name" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} />
@@ -692,34 +717,41 @@ if (done) {
                 <Row label={'Subtotal (' + currentCount + ' item' + (currentCount === 1 ? '' : 's') + ')'} value={money(totals.subtotal)} />
                 <Row label="Service fee" value={money(totals.fee)} />
                 {creditUse > 0 && <Row label="DUZA credit" value={'−' + money(creditUse)} />}
+                {promoDiscount > 0 && (
+                  <Row label={'Promo ' + freePromo.discountPercent + '% off 🎁'} value={'−' + money(promoDiscount)} />
+                )}
                 {isDelivery && (
-                  <Row
-                    label="Delivery"
-                    value={isQuote ? 'Set by the shop' : feePayment === 'on_arrival' ? money(riderFee) + ' to the rider' : money(fixedDelivery)}
-                  />
+                  <>
+                    <Row
+                      label="Delivery"
+                      value={
+                        isQuote ? (
+                          'Set by the shop'
+                        ) : promoFree ? (
+                          <span>
+                            <s style={{ opacity: 0.55, fontWeight: 400, marginRight: 8 }}>{money(fixedDeliveryFee)}</s>
+                            FREE 🎁
+                          </span>
+                        ) : (
+                          money(fixedDelivery)
+                        )
+                      }
+                    />
+                    <p className="text-muted" style={{ fontSize: 12, margin: '-4px 0 10px' }}>
+                      {deliveryRule.mode === 'logistics'
+                        ? '🛵 Delivered by a DUZA rider. You will get one delivery code for this order.' +
+                          (deliveryRule.extra > 0
+                            ? ' Delivery ' + money(deliveryRule.base) + ' + ' + money(deliveryRule.extra) + ' for ' + (deliveryRule.products - 1) + ' extra product' + (deliveryRule.products - 1 === 1 ? '' : 's') + '.'
+                            : '')
+                        : '🏪 This shop delivers this order itself.'}
+                    </p>
+                  </>
                 )}
-                  {isDelivery && (
-                  <Row
-                    label="Delivery"
-                    value={
-                      isQuote ? (
-                        'Set by the shop'
-                      ) : promoFree ? (
-                        <span>
-                          <s style={{ opacity: 0.55, fontWeight: 400, marginRight: 8 }}>{money(fixedDeliveryFee)}</s>
-                          FREE 🎁
-                        </span>
-                      ) : (
-                        money(fixedDelivery)
-                      )
-                    }
-                  />
-                )}
-                {promoFree && (
+                {/* {promoFree && (
                   <p className="text-muted" style={{ fontSize: 12, margin: '-4px 0 10px' }}>
                     🎁 Free delivery on your first order, paid by DUZA. You still pay the service fee.
                   </p>
-                )}
+                )} */}
 
                 <div style={{ borderTop: '1px solid var(--border)', margin: '14px 0', paddingTop: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                   <strong style={{ fontSize: 18 }}>Total</strong>

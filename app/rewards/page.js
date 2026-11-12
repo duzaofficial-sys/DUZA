@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '../../lib/supabaseClient'
+import PageLoader from '../PageLoader'
 
 function money(value) {
   return '₦' + Number(value || 0).toLocaleString()
@@ -92,7 +93,7 @@ export default function Rewards() {
     window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank')
   }
 
-  if (loading) return <p className="text-muted" style={{ textAlign: 'center', marginTop: 60 }}>Loading your rewards...</p>
+  if (loading) return <PageLoader label="Loading your rewards" />
 
   const customerLink = origin + '/login?ref=' + code
   const customerRefs = refs.filter((r) => r.kind === 'customer')

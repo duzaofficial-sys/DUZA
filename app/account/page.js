@@ -30,25 +30,70 @@ export default function Account() {
   const [quotedCount, setQuotedCount] = useState(0)
   const [profile, setProfile] = useState(null)
 
-  useEffect(() => {
-    async function init() {
-      const { data } = await supabase.auth.getUser()
+
+useEffect(() => {
+  let mounted = true
+
+  async function init() {
+    try {
+      const authPromise = supabase.auth.getUser()
+
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Authentication request timed out')), 10000)
+      })
+
+      const { data, error } = await Promise.race([
+        authPromise,
+        timeoutPromise
+      ])
+
+      if (error) throw error
+
       if (!data?.user) {
-        router.push('/login')
+        router.replace('/login')
         return
       }
-      setUserId(data.user.id)
-      setEmail(data.user.email)
-      await Promise.all([
-        loadOrders(data.user.id),
-        loadUnread(data.user.id),
-        loadProfile(data.user.id),
-        loadQuoted(data.user.id)
-      ])
+
+      if (!mounted) return
+
+      const uid = data.user.id
+
+      setUserId(uid)
+      setEmail(data.user.email || '')
+
+      const tab = new URLSearchParams(window.location.search).get('tab')
+
+      if (['overview', 'orders', 'messages', 'profile', 'settings'].includes(tab)) {
+        setActive(tab)
+      }
+
       setLoading(false)
+
+      const results = await Promise.allSettled([
+        loadOrders(uid),
+        loadUnread(uid),
+        loadProfile(uid),
+        loadQuoted(uid)
+      ])
+
+      results.forEach((result, index) => {
+        if (result.status === 'rejected') {
+          console.error(`ACCOUNT DATA LOAD FAILED (${index}):`, result.reason)
+        }
+      })
+
+    } catch (e) {
+      console.error('ACCOUNT LOAD FAILED:', e)
+      if (mounted) setLoading(false)
     }
-    init()
-  }, [])
+  }
+
+  init()
+
+  return () => {
+    mounted = false
+  }
+}, [router])
 
   async function loadOrders(uid) {
     const { data } = await supabase

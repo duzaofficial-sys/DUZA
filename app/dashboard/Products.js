@@ -18,7 +18,8 @@ const emptyForm = {
   imagePreviews: [],
   existingImages: [],
   variants: [],
-  removedVariantIds: []
+  removedVariantIds: [],
+vendor_delivers: false, vendor_delivery_fee: ''
 }
 
 export default function Products({ vendorId }) {
@@ -78,7 +79,8 @@ export default function Products({ vendorId }) {
         price: v.price === null || v.price === undefined ? '' : String(v.price),
         stock: String(v.stock ?? 0)
       })),
-      removedVariantIds: []
+      removedVariantIds: [],
+      vendor_delivery_fee: p.vendor_delivery_fee === null || p.vendor_delivery_fee === undefined ? '' : String(p.vendor_delivery_fee)
     })
     setShowForm(true)
     setMessage('')
@@ -187,7 +189,8 @@ export default function Products({ vendorId }) {
       stock: rows.length > 0 ? variantTotal : parseInt(form.stock || 0),
       sku: form.sku,
       images: allImages,
-      is_active: form.is_active
+      is_active: form.is_active,
+      vendor_delivery_fee: form.vendor_delivers && form.vendor_delivery_fee !== '' ? parseFloat(form.vendor_delivery_fee) : null,  
     }
 
     let error
@@ -487,7 +490,23 @@ export default function Products({ vendorId }) {
               </p>
             )}
           </div>
-
+          {form.id && (
+            <div style={{ background: 'var(--tint)', borderRadius: 10, padding: 12, marginBottom: 16 }}>
+              {form.vendor_delivers ? (
+                <>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>Delivery fee for this product (₦)</label>
+                  <input className="input" type="number" value={form.vendor_delivery_fee} onChange={(e) => setForm({ ...form, vendor_delivery_fee: e.target.value })} />
+                  <p className="text-muted" style={{ fontSize: 12, margin: 0 }}>
+                    DUZA marked this product as too big for its riders, so you deliver it yourself and keep this fee.
+                  </p>
+                </>
+              ) : (
+                <p className="text-muted" style={{ fontSize: 13, margin: 0 }}>
+                  🛵 DUZA riders deliver this product. DUZA sets the delivery fee.
+                </p>
+              )}
+            </div>
+          )}
           <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>Product Images</label>
           {form.existingImages.length > 0 && (
             <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>

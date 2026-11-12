@@ -18,7 +18,17 @@ const LIMITS = {
   referral_min_order: [0, 100000],
   vendor_referral_target: [1, 1000],
   vendor_reward_max_months: [1, 24],
-  vendor_discount_percent: [1, 90]
+  vendor_discount_percent: [1, 90],
+  promo_discount_slots: [0, 1000],
+  promo_discount_percent: [0, 50],
+  vendor_bears_paystack_fee: [0, 1],
+  logistics_enabled: [0, 1],
+  delivery_duza_percent: [0, 100],
+  delivery_code_max_tries: [1, 20],
+  default_delivery_fee: [0, 100000],
+  extra_item_delivery_fee: [0, 100000],
+  rider_pay_after_confirmation: [0, 1],
+  refund_window_days: [1, 60]
 }
 
 function fail(message, status = 400) {

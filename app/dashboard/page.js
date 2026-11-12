@@ -14,6 +14,7 @@ import Reviews from './Reviews'
 import Promotions from './Promotions'
 import Analytics from './Analytics'
 import Notifications from './Notifications'
+import PageLoader, { vendorTips } from '../PageLoader'
 
 export default function Dashboard() {
   const router = useRouter()
@@ -110,6 +111,7 @@ async function loadUnreadNotifications(vId) {
       .eq('vendor_id', vId)
       .eq('is_read', false)
     setUnreadNotifCount(count || 0)
+    window.dispatchEvent(new Event('duza-notifs-changed'))
   }
   async function handleLogout() {
     await supabase.auth.signOut()
@@ -117,11 +119,7 @@ async function loadUnreadNotifications(vId) {
   }
 
   if (loading) {
-    return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <p className="text-muted">Loading your dashboard...</p>
-      </div>
-    )
+    return <PageLoader label="Opening your dashboard" tips={vendorTips} />
   }
 
   const statCards = [
@@ -206,7 +204,7 @@ async function loadUnreadNotifications(vId) {
 
       {active === 'store' && <MyStore vendorId={vendorId} />}
       {(active === 'products' || active === 'addProduct') && <Products vendorId={vendorId} />}
-      {active === 'orders' && <Orders vendorId={vendorId} onStatusChange={() => { loadStats(vendorId); loadWaitingRequests(vendorId) }} />}
+      {active === 'orders' && <Orders vendorId={vendorId} onStatusChange={() => { loadStats(vendorId); loadWaitingRequests(vendorId); window.dispatchEvent(new Event('duza-notifs-changed')) }} />}
       {active === 'customers' && <Customers vendorId={vendorId} go={setActive} />}    
       {active === 'settings' && <StoreSettings vendorId={vendorId} />}
       {active === 'messages' && <Messages vendorId={vendorId} onRead={() => loadStats(vendorId)} />}

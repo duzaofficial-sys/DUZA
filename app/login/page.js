@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '../../lib/supabaseClient'
+import { playSound } from '../sounds'
 
 function Icon({ name }) {
   const common = {
@@ -149,14 +150,33 @@ export default function LoginPage() {
       return
     }
     setBusy(true)
-    const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password })
-    setBusy(false)
-    if (error) {
-      setMessage(friendlyError(error.message))
+    const { data: signInData, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password })
+    if (error || !signInData?.user) {
+      setBusy(false)
+      setMessage(friendlyError(error ? error.message : 'Could not log in.'))
       return
     }
     saveRememberedEmail(cleanEmail)
-    router.push('/terms?role=' + role)
+    localStorage.setItem('duzaHasAccount', '1')
+    playSound('login')
+    const { data: riderRow } = await supabase.from('riders').select('id').eq('user_id', signInData.user.id).maybeSingle()
+    if (riderRow) {
+      setBusy(false)
+      router.push('/rider')
+      return
+    }
+    // Anyone who has already accepted the terms goes straight in
+    const { data: accepted, error: acceptError } = await supabase
+      .from('terms_acceptances')
+      .select('role')
+      .eq('user_id', signInData.user.id)
+      .limit(1)
+    setBusy(false)
+    if (accepted && accepted.length > 0) {
+      router.push(role === 'vendor' ? '/dashboard' : '/store')
+    } else {
+      router.push('/terms?role=' + role)
+    }
   }
 
   return (
@@ -165,7 +185,9 @@ export default function LoginPage() {
       <div className="auth-swoosh b" />
 
       <div className="auth-wrap">
-        <div className="auth-logo">DUZA</div>
+        <div className="auth-logo">
+        <img src="/logo/logo-light.png" alt="DUZA" style={{ height: 110, width: 'auto', display: 'block', margin: '0 auto' }} />
+        </div>
         <div className="auth-tag">Your Local Marketplace</div>
         <div className="auth-sub">SHOP · SELL · GROW</div>
 

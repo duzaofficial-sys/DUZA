@@ -83,7 +83,27 @@ export async function POST(req) {
     .in('status', allowed)
     .select()
     .maybeSingle()
-    await admin.from('free_delivery_grants').update({ status: 'void' }).eq('order_id', orderId).eq('status', 'owed')
+    await admin.from('free_delivery_grants').update({ status: 'void' }).eq('order_id', orderId).in('status', ['owed', 'included'])
+  const { data: delivery } = await admin
+    .from('deliveries')
+    .select('id, rider_id, status')
+    .eq('order_id', orderId)
+    .maybeSingle()
+  if (delivery && !['delivered', 'cancelled'].includes(delivery.status)) {
+    await admin.from('deliveries').update({ status: 'cancelled', updated_at: new Date().toISOString() }).eq('id', delivery.id)
+    if (delivery.rider_id) {
+      const { data: riderRow } = await admin.from('riders').select('user_id').eq('id', delivery.rider_id).maybeSingle()
+      if (riderRow && riderRow.user_id) {
+        await admin.from('user_notifications').insert({
+          user_id: riderRow.user_id,
+          kind: 'cancelled',
+          message: 'Order #' + orderId + ' was cancelled. No delivery is needed.',
+          order_id: orderId,
+          link: '/rider'
+        })
+      }
+    }
+  }    
   if (order.payment_ref) {
     const { data: usedRow } = await admin
       .from('checkouts')

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { supabase } from '../lib/supabaseClient'
+import PageLoader from './PageLoader'
 
 const customerPaths = ['/store', '/cart', '/product', '/account']
 const vendorOnlyPaths = ['/dashboard', '/subscribe']
@@ -90,11 +91,7 @@ export default function AccessGuard({ children }) {
   }, [pathname])
 
   if (isProtected && passedPath !== pathname) {
-    return (
-      <p className="text-muted" style={{ textAlign: 'center', marginTop: 60 }}>
-        Checking access...
-      </p>
-    )
+    return <PageLoader label="One moment" tips={[]} />
   }
 
   return children

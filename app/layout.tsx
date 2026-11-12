@@ -8,6 +8,7 @@ import AccessGuard from "./AccessGuard";
 import CartGuard from './CartGuard'
 import RefCapture from './RefCapture'
 import Script from 'next/script'
+import UserAlerts from './UserAlerts'
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {`try{if(localStorage.getItem('theme')==='dark'){document.documentElement.setAttribute('data-theme','dark')}}catch(e){}`}
         </Script>
         <CartGuard />
+        <UserAlerts />
         <RefCapture />
         <SmoothNav />
         <OnboardingTour />

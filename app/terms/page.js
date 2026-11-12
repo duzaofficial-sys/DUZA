@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '../../lib/supabaseClient'
+import { playSound } from '../sounds'
 
 const customerTerms = [
   { title: '1. Your Account', text: 'You must give accurate information when you sign up and keep your password safe. You are responsible for everything that happens under your account.' },
@@ -45,7 +46,23 @@ export default function Terms() {
       // A new signup is in progress, so the account does not exist yet
       const saved = sessionStorage.getItem('pendingSignup')
       if (saved) {
-        setPending(JSON.parse(saved))
+        const creds = JSON.parse(saved)
+        // Someone who already has an account and has accepted the terms goes straight in
+        const { data: tryLogin } = await supabase.auth.signInWithPassword({ email: creds.email, password: creds.password })
+        if (tryLogin?.user) {
+          const { data: already } = await supabase
+            .from('terms_acceptances')
+            .select('id')
+            .eq('user_id', tryLogin.user.id)
+            .limit(1)
+          if (already && already.length > 0) {
+            sessionStorage.removeItem('pendingSignup')
+            localStorage.setItem('duzaHasAccount', '1')
+            goNext(tryLogin.user.id, r)
+            return
+          }
+        }
+        setPending(creds)
         setChecking(false)
         return
       }
@@ -135,6 +152,7 @@ export default function Terms() {
       }
       localStorage.removeItem('duzaRef')
     } catch (e) {}
+    playSound('click')
     goNext(uid, role)
   }
 

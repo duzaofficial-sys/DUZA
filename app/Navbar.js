@@ -120,9 +120,16 @@ export default function Navbar() {
         .select('id', { count: 'exact', head: true })
         .eq('buyer_id', user.id)
         .eq('status', 'quoted')
-      setAccountCount((messages || 0) + (fees || 0))
+      const { count: alerts } = await supabase
+        .from('user_notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('is_read', false)
+      setAccountCount((messages || 0) + (fees || 0) + (alerts || 0))
     }
     loadAccountCount()
+    window.addEventListener('duza-alerts-changed', loadAccountCount)
+    return () => window.removeEventListener('duza-alerts-changed', loadAccountCount)
   }, [user, pathname])
 
   useEffect(() => {
@@ -276,7 +283,57 @@ export default function Navbar() {
     }
     syncLocation()
   }, [user, pathname])
+  useEffect(() => {
+    if (!user || !isVendor) return
+    let alive = true
+    let vendorId = null
+    let channel = null
 
+    async function loadUnread() {
+      if (!vendorId || !alive) return
+      const open = ['pending', 'confirmed', 'processing', 'ready_for_delivery']
+      const [orders, requests, messages, notifs] = await Promise.all([
+        supabase.from('orders').select('id', { count: 'exact', head: true }).eq('vendor_id', vendorId).in('status', open),
+        supabase.from('delivery_requests').select('id', { count: 'exact', head: true }).eq('vendor_id', vendorId).eq('status', 'waiting'),
+        supabase.from('messages').select('id', { count: 'exact', head: true }).eq('vendor_id', vendorId).eq('sender', 'buyer').eq('is_read', false),
+        supabase
+          .from('notifications')
+          .select('id', { count: 'exact', head: true })
+          .eq('vendor_id', vendorId)
+          .eq('is_read', false)
+          .not('type', 'in', '(order,message)')
+      ])
+      if (!alive) return
+      if (orders.error || requests.error || messages.error || notifs.error) return
+      setNavUnreadCount((orders.count || 0) + (requests.count || 0) + (messages.count || 0) + (notifs.count || 0))
+    }
+
+    async function start() {
+      const { data: v } = await supabase.from('vendors').select('id').eq('user_id', user.id).maybeSingle()
+      if (!v || !alive) return
+      vendorId = v.id
+      await loadUnread()
+      if (!alive) return
+      channel = supabase
+        .channel('vendor-notifs-' + v.id + '-' + Math.random().toString(36).slice(2))
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'notifications', filter: 'vendor_id=eq.' + v.id },
+          () => loadUnread()
+        )
+        .subscribe()
+    }
+    start()
+
+    const timer = setInterval(loadUnread, 30000)
+    window.addEventListener('duza-notifs-changed', loadUnread)
+    return () => {
+      alive = false
+      clearInterval(timer)
+      window.removeEventListener('duza-notifs-changed', loadUnread)
+      if (channel) supabase.removeChannel(channel)
+    }
+  }, [user?.id, isVendor])
   function changeLocation(value) {
     lastChange.current = Date.now()
     setLocationValue(value)
@@ -303,7 +360,7 @@ export default function Navbar() {
     }
   }
 
-  if (pathname === '/' || pathname === '/login' || pathname === '/terms') {
+    if (pathname === '/' || pathname === '/login' || pathname === '/terms' || pathname.startsWith('/rider')) {
     return null
   }
 
@@ -314,13 +371,30 @@ export default function Navbar() {
 
   return (
     <header className={scrolled ? 'topbar scrolled' : 'topbar'}>
+      <style>{`
+        .topbar-menu { max-height: calc(100vh - 90px); overflow-y: auto; }
+        @media (min-width: 901px) { .topbar-dash-mobile { display: none !important; } }
+        .dash-badge-pop { animation: dashPop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+        @keyframes dashPop { 0% { transform: scale(0.4); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+      `}</style>
       <a href={user ? '/store' : '/'} className="topbar-logo">DUZA</a>
 
       {user && (
         <nav className="topbar-links">
           <a href="/store" className={linkClass('/store')}>Shop</a>
           {roleLoaded && isVendor && !isAdmin && (
-            <a href="/dashboard" className={linkClass('/dashboard')}>Vendor Dashboard</a>
+            <a href="/dashboard" className={linkClass('/dashboard')}>
+              Vendor Dashboard
+              {navUnreadCount > 0 && (
+                <span
+                  key={navUnreadCount}
+                  className="dash-badge-pop"
+                  style={{ marginLeft: 8, background: '#d4a62a', color: '#082a20', borderRadius: 999, padding: '1px 8px', fontSize: 12, fontWeight: 800, display: 'inline-block' }}
+                >
+                  {navUnreadCount}
+                </span>
+              )}
+            </a>
           )}
           {isAdmin && <a href="/admin" className={linkClass('/admin')}>Admin</a>}
         </nav>
@@ -364,16 +438,18 @@ export default function Navbar() {
 
         {user && (
           <>
-            <a
-              href={bellHref}
-              className={pathname === bellHref || pathname.startsWith(bellHref + '/') ? 'topbar-icon active' : 'topbar-icon'}
-              aria-label="Notifications"
-            >
-              <Icon name="bell" />
-              {bellCount > 0 && <span className="topbar-count">{bellCount}</span>}
-            </a>
-
-            {!isAdmin && (
+            {isVendor && !isAdmin && (
+              <a
+                href="/dashboard"
+                className={pathname.startsWith('/dashboard') ? 'topbar-icon topbar-dash-mobile active' : 'topbar-icon topbar-dash-mobile'}
+                aria-label="Vendor dashboard"
+                title="Vendor dashboard"
+              >
+                🏪
+                {navUnreadCount > 0 && <span key={navUnreadCount} className="topbar-count cart-pop">{navUnreadCount}</span>}
+              </a>
+            )}
+           {!isAdmin && (
               <a
                 href="/cart"
                 className={pathname.startsWith('/cart') ? 'topbar-icon active' : 'topbar-icon'}
@@ -392,6 +468,11 @@ export default function Navbar() {
               >
                 {initial}
               </button>
+              {(isAdmin ? adminCount : accountCount + helpCount) > 0 && (
+                <span className="topbar-count" style={{ position: 'absolute', top: -4, right: -4, pointerEvents: 'none' }}>
+                  {isAdmin ? adminCount : accountCount + helpCount}
+                </span>
+              )}
 
               {menuOpen && (
                 <div className="topbar-menu">
@@ -415,10 +496,8 @@ export default function Navbar() {
 
                   {!isAdmin && roleLoaded && isVendor && (
                     <>
-                      <a href="/dashboard">
-                        🏪 Vendor Dashboard
-                        {navUnreadCount > 0 && <span className="menu-count">{navUnreadCount}</span>}
-                      </a>
+
+                      <a href="/subscribe">💳 Subscription</a>
                       <a href="/account">
                         📦 My Shopping
                         {accountCount > 0 && <span className="menu-count">{accountCount}</span>}

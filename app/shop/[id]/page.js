@@ -4,7 +4,8 @@ import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '../../../lib/supabaseClient'
 import { estimateRange } from '../../deliveryEstimate'
 import { resolveTheme, buildUi, fonts } from '../../storeTheme'
-
+import PageLoader from '../../PageLoader'
+import { playSound } from '../../sounds'
 const vendorColumns =
   'id, name, description, logo_url, banner_url, business_category, university, service_locations, serves_all_locations, opening_hours, instagram_url, tiktok_url, whatsapp_number, offers_delivery, offers_pickup, delivery_fee, delivery_fee_mode, delivery_days_min, delivery_days_max, subscription_expires_at, theme'
 
@@ -34,7 +35,7 @@ export default function PublicStore() {
 
   const [vendor, setVendor] = useState(null)
   const [products, setProducts] = useState([])
-  const [rating, setRating] = useState(null)
+  const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [loggedIn, setLoggedIn] = useState(false)
   const [search, setSearch] = useState('')
@@ -76,13 +77,12 @@ export default function PublicStore() {
         })
       )
 
-      const { data: reviewRows } = await supabase.from('reviews').select('rating').eq('vendor_id', vendorId)
-      if (reviewRows && reviewRows.length > 0) {
-        setRating({
-          avg: reviewRows.reduce((sum, r) => sum + r.rating, 0) / reviewRows.length,
-          count: reviewRows.length
-        })
-      }
+      const { data: statRow } = await supabase
+        .from('vendor_public_stats')
+        .select('*')
+        .eq('vendor_id', vendorId)
+        .maybeSingle()
+      setStats(statRow || null)
       setLoading(false)
     }
     if (vendorId) {
@@ -110,6 +110,7 @@ export default function PublicStore() {
       cart.push({ id: p.id, name: p.name, price: p.effectivePrice, quantity: 1, vendorId: p.vendor_id })
     }
     localStorage.setItem('cart', JSON.stringify(cart))
+    playSound('pop')
     showToast('✅ ' + p.name + ' added to cart')
   }
 
@@ -130,7 +131,7 @@ export default function PublicStore() {
   }
 
   if (loading) {
-    return <p className="text-muted" style={{ textAlign: 'center', marginTop: 60 }}>Loading store...</p>
+  return <PageLoader label="Opening the store" />
   }
 
   if (!vendor) {
@@ -189,7 +190,7 @@ export default function PublicStore() {
   if (vendor.offers_pickup) deliveryParts.push('Pickup (free)')
   if (vendor.offers_delivery) {
     deliveryParts.push(
-      vendor.delivery_fee_mode === 'quote' ? 'Delivery (shop sets the fee)' : 'Delivery (' + money(vendor.delivery_fee) + ' in ' + (vendor.university || 'their university') + ', others by request)'
+      'Delivery (fee set per product)'
     )
   }
   const extraLocations = vendor.service_locations || []
@@ -237,8 +238,13 @@ export default function PublicStore() {
               {theme.tagline && <p style={{ margin: '0 0 6px', color: theme.accent, fontWeight: 600 }}>{theme.tagline}</p>}
               <p style={{ fontSize: 14, margin: '0 0 8px', color: ui.muted }}>
                 {vendor.business_category || 'Local shop'}
-                {theme.showRating && rating && (
-                  <> · <span style={{ color: theme.accent }}>★</span> {rating.avg.toFixed(1)} ({rating.count} review{rating.count === 1 ? '' : 's'})</>
+                {theme.showRating && stats && (
+                  stats.average_rating
+                    ? <> · <span style={{ color: theme.accent }}>★</span> {Number(stats.average_rating).toFixed(1)} ({stats.review_count} reviews)</>
+                    : <> · New shop, rated after 3 reviews</>
+                )}
+                {stats && stats.completed_orders !== null && stats.completed_orders !== undefined && (
+                  <> · ✅ {stats.completed_orders} completed order{stats.completed_orders === 1 ? '' : 's'}</>
                 )}
               </p>
               {vendor.description && <p style={{ margin: '0 0 10px', whiteSpace: 'pre-line' }}>{vendor.description}</p>}

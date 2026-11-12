@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUZA logo animation preview</title>
+<style>
+  html,body{margin:0;height:100%}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;font-family:system-ui,sans-serif;background:#0b3a2c;transition:background .3s}
+  body.light{background:#faf8f0}
+  .dzl{--s:min(78vw,520px);width:var(--s)}
+  .dzl-frame{position:relative;width:100%;aspect-ratio:934/790}
+  .dzl-frame img{position:absolute;display:block}
+  .dzl-layer{position:absolute;inset:0}
+  .dzl-letter{animation:dzl-letter 1.05s cubic-bezier(.2,.85,.25,1.08) both}
+  @keyframes dzl-letter{0%{opacity:0;transform:translate(calc(var(--s)*var(--fx)),calc(var(--s)*var(--fy))) rotate(var(--fr)) scale(.3)}55%{opacity:1}100%{opacity:1;transform:none}}
+  .dzl-cart{animation:dzl-cart .95s cubic-bezier(.16,.8,.24,1) 1.45s both}
+  @keyframes dzl-cart{0%{opacity:0;transform:translateX(calc(var(--s)*-1.2));filter:blur(6px)}14%{opacity:1}80%{transform:translateX(calc(var(--s)*.018));filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0)}}
+  .dzl-speed{transform-origin:44% 50%;animation:dzl-speed 1s cubic-bezier(.16,.8,.24,1) 1.5s both}
+  @keyframes dzl-speed{0%{opacity:0;transform:translateX(calc(var(--s)*-1.2)) scaleX(2.4)}18%{opacity:.95}78%{transform:translateX(calc(var(--s)*-.01)) scaleX(1.3)}100%{opacity:1;transform:none}}
+  .dzl-wheel{transform-origin:50% 50%;animation:dzl-wheel .95s cubic-bezier(.16,.8,.24,1) 1.45s both}
+  @keyframes dzl-wheel{from{transform:rotate(-1080deg)}to{transform:rotate(0)}}
+  button{font:600 15px system-ui;padding:10px 18px;border-radius:10px;border:0;cursor:pointer;background:#d4a62a;color:#082a20;margin:0 5px}
+</style></head>
+<body>
+<div class="dzl" id="logo"><div class="dzl-frame" id="frame"></div></div>
+<div><button onclick="play()">Replay</button><button onclick="document.body.classList.toggle('light');play()">Switch background</button></div>
+<script>
+const P = {
+  "cart": {
+    "left": 23.983,
+    "top": 1.392,
+    "width": 74.625,
+    "height": 50.0
+  },
+  "speed1": {
+    "left": 8.779,
+    "top": 16.709,
+    "width": 33.191,
+    "height": 6.329
+  },
+  "speed2": {
+    "left": 1.499,
+    "top": 26.076,
+    "width": 41.435,
+    "height": 6.456
+  },
+  "speed3": {
+    "left": 14.561,
+    "top": 35.443,
+    "width": 32.334,
+    "height": 6.582
+  },
+  "wheelL": {
+    "left": 52.57,
+    "top": 51.772,
+    "width": 11.67,
+    "height": 12.658
+  },
+  "wheelR": {
+    "left": 73.448,
+    "top": 51.899,
+    "width": 11.991,
+    "height": 12.785
+  },
+  "d": {
+    "left": 13.276,
+    "top": 63.418,
+    "width": 24.197,
+    "height": 34.81
+  },
+  "u": {
+    "left": 38.116,
+    "top": 72.278,
+    "width": 20.236,
+    "height": 25.57
+  },
+  "z": {
+    "left": 57.495,
+    "top": 72.152,
+    "width": 19.593,
+    "height": 25.316
+  },
+  "a": {
+    "left": 74.732,
+    "top": 72.025,
+    "width": 21.734,
+    "height": 25.823
+  }
+};
+const LETTERS=[['d',-.34,-.3,'-40deg',0],['u',.3,-.38,'32deg',.12],['z',-.28,.34,'-28deg',.24],['a',.36,.28,'45deg',.36]];
+function place(k){const p=P[k];return `left:${p.left}%;top:${p.top}%;width:${p.width}%;height:${p.height}%`}
+function play(){
+  const dir=document.body.classList.contains('light')?'public/logo/':'public/logo/light/';
+  const img=(k,cls,extra)=>`<img class="${cls||''}" src="${dir}${k}.png" style="${place(k)};${extra||''}">`;
+  let h='';
+  LETTERS.forEach(l=>{h+=img(l[0],'dzl-letter',`--fx:${l[1]};--fy:${l[2]};--fr:${l[3]};animation-delay:${l[4]}s`)});
+  h+='<div class="dzl-layer dzl-speed">'+['speed1','speed2','speed3'].map(k=>img(k)).join('')+'</div>';
+  h+='<div class="dzl-layer dzl-cart">'+img('cart')+img('wheelL','dzl-wheel')+img('wheelR','dzl-wheel')+'</div>';
+  const f=document.getElementById('frame'); f.innerHTML=''; void f.offsetWidth; f.innerHTML=h;
+}
+play();
+</script></body></html>

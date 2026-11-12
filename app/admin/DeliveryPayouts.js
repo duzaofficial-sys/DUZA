@@ -43,7 +43,7 @@ export default function DeliveryPayouts({ onChange }) {
         .select('id, name, whatsapp_number')
         .in('id', vendorIds)
       for (const v of vendorRows || []) vendors[v.id] = v
-            const { data: privRows } = await supabase
+      const { data: privRows } = await supabase
         .from('vendor_private')
         .select('vendor_id, phone')
         .in('vendor_id', vendorIds)

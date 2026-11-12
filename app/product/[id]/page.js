@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { supabase } from '../../../lib/supabaseClient'
 import { estimateRange } from '../../deliveryEstimate'
+import PageLoader from '../../PageLoader'
+import { playSound } from '../../sounds'
 
 function money(value) {
   return '₦' + Number(value || 0).toLocaleString()
@@ -53,6 +55,7 @@ export default function ProductDetail() {
   const [tab, setTab] = useState('details')
   const [toast, setToast] = useState('')
   const [variants, setVariants] = useState([])
+  const [deliveryDefaults, setDeliveryDefaults] = useState({ base: 800, extra: 250 })
   const [selSize, setSelSize] = useState('')
   const [selColor, setSelColor] = useState('')
 
@@ -64,6 +67,7 @@ export default function ProductDetail() {
   const [comment, setComment] = useState('')
   const [reviewSent, setReviewSent] = useState(false)
   const [reviewSaving, setReviewSaving] = useState(false)
+  const [reviewGate, setReviewGate] = useState('checking')
 
   useEffect(() => {
     async function load() {
@@ -83,15 +87,55 @@ export default function ProductDetail() {
       setVariants(variantRows || [])
       setSelSize('')
       setSelColor('')
+        const { data: feeRows } = await supabase
+        .from('platform_settings')
+        .select('key, value')
+        .in('key', ['default_delivery_fee', 'extra_item_delivery_fee'])
+      const dd = { base: 800, extra: 250 }
+      for (const row of feeRows || []) {
+        if (row.key === 'default_delivery_fee') dd.base = Number(row.value)
+        if (row.key === 'extra_item_delivery_fee') dd.extra = Number(row.value)
+      }
+      setDeliveryDefaults(dd)    
       setProduct(data)
       setLoading(false)
 
       const { data: reviewRows } = await supabase
         .from('reviews')
-        .select('*')
+        .select('id, rating, comment, vendor_reply, created_at, buyer_id')
         .eq('product_id', params.id)
         .order('id', { ascending: false })
       setReviews(reviewRows || [])
+
+      // Who is allowed to review this product?
+      const { data: who } = await supabase.auth.getUser()
+      if (!who?.user) {
+        setReviewGate('login')
+      } else {
+        const uid = who.user.id
+        if ((reviewRows || []).some((r) => r.buyer_id === uid)) {
+          setReviewGate('done')
+        } else {
+          const { data: doneOrders } = await supabase
+            .from('orders')
+            .select('id')
+            .eq('buyer_id', uid)
+            .eq('status', 'completed')
+          const ids = (doneOrders || []).map((o) => o.id)
+          let bought = false
+          if (ids.length > 0) {
+            const { data: items } = await supabase
+              .from('order_items')
+              .select('id')
+              .in('order_id', ids)
+              .eq('product_id', params.id)
+              .limit(1)
+            bought = !!(items && items.length > 0)
+          }
+          setReviewGate(bought ? 'ok' : 'notbought')
+        }
+      }
+      if (window.location.hash === '#reviews') setTab('reviews')
 
       if (data) {
         const { data: moreRows } = await supabase
@@ -140,6 +184,7 @@ export default function ProductDetail() {
       })
     }
     localStorage.setItem('cart', JSON.stringify(cart))
+    playSound('pop')
     showToast('✅ ' + product.name + ' added to cart')
   }
 
@@ -188,6 +233,14 @@ export default function ProductDetail() {
       comment
     })
     setReviewSaving(false)
+    if (error) {
+      alert(
+        error.message && error.message.toLowerCase().includes('duplicate')
+          ? 'You have already reviewed this product.'
+          : 'Could not post your review. Only customers whose order for this product is completed can review it.'
+      )
+      return
+    }
     if (!error) {
       await supabase.from('notifications').insert({
         vendor_id: product.vendor_id,
@@ -196,12 +249,12 @@ export default function ProductDetail() {
       })
       setComment('')
       setReviewSent(true)
-      const { data } = await supabase
-        .from('reviews')
-        .select('*')
-        .eq('product_id', params.id)
-        .order('id', { ascending: false })
-      setReviews(data || [])
+      setReviewGate('done')      
+const { data } = await supabase
+  .from('reviews')
+  .select('id, rating, comment, vendor_reply, created_at, buyer_id')
+  .eq('product_id', params.id)
+  .order('id', { ascending: false })
     }
   }
 
@@ -213,7 +266,7 @@ export default function ProductDetail() {
   }
 
   if (loading) {
-    return <p className="text-muted" style={{ textAlign: 'center', marginTop: 60 }}>Loading...</p>
+        return <PageLoader label="Loading product" />
   }
 
   if (!product || product.admin_hidden) {
@@ -251,16 +304,16 @@ export default function ProductDetail() {
   const showFrom = needsChoice && lowestPrice !== highestPrice
   const shownPrice = showFrom ? lowestPrice : effectivePrice
   const isNew = product.created_at ? Date.now() - new Date(product.created_at).getTime() < 14 * 24 * 60 * 60 * 1000 : false
-  const avg = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : null
+  const avg = reviews.length >= 3 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : null
   const specs = String(product.specifications || '').split('\n').map((s) => s.trim()).filter(Boolean)
 
   const deliveryLines = []
   if (v?.offers_pickup) deliveryLines.push('Pickup (free)')
   if (v?.offers_delivery) {
     deliveryLines.push(
-      v.delivery_fee_mode === 'quote'
-        ? 'Delivery (the shop sets the fee after you order)'
-        : 'Delivery (' + money(v.delivery_fee) + ' within ' + (v.university || 'their university') + ', other places by request)'
+      product.vendor_delivers
+        ? 'Delivered by the shop (' + money(product.vendor_delivery_fee ?? v.delivery_fee ?? 0) + ')'
+        : 'Delivered by DUZA riders: ' + money(product.delivery_fee ?? deliveryDefaults.base) + ', plus ' + money(deliveryDefaults.extra) + ' for each extra product in the same order'
     )
   }
   const fulfilment = v?.offers_pickup && v?.offers_delivery
@@ -362,7 +415,9 @@ export default function ProductDetail() {
                 <Stars value={avg} /> {avg.toFixed(1)} ({reviews.length} review{reviews.length === 1 ? '' : 's'})
               </a>
             ) : (
-              <a onClick={openReviews} style={{ cursor: 'pointer' }} className="text-muted">No reviews yet. Be the first.</a>
+              <a onClick={openReviews} style={{ cursor: 'pointer' }} className="text-muted">
+                {reviews.length === 0 ? 'No reviews yet' : reviews.length + ' review' + (reviews.length === 1 ? '' : 's') + ' · rated after 3 reviews'}
+              </a>
             )}
           </p>
           <p style={{
@@ -555,7 +610,7 @@ export default function ProductDetail() {
                   Reviews {avg && <span style={{ fontSize: 15, fontWeight: 500 }}> · <Stars value={avg} /> {avg.toFixed(1)}</span>}
                 </h3>
 
-                {reviews.length === 0 && <p className="text-muted">No reviews yet. Be the first!</p>}
+                {reviews.length === 0 && <p className="text-muted">No reviews yet.</p>}
                 {reviews.map((r) => (
                   <div key={r.id} style={{ borderBottom: '1px solid var(--border)', padding: '12px 0' }}>
                     <Stars value={r.rating} />
@@ -571,7 +626,7 @@ export default function ProductDetail() {
                 <div style={{ marginTop: 18 }}>
                   {reviewSent ? (
                     <p style={{ color: 'var(--success)' }}>Thanks for your review!</p>
-                  ) : (
+                  ) : reviewGate === 'ok' ? (
                     <>
                       <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>Your rating</label>
                       <select className="input" value={rating} onChange={(e) => setRating(Number(e.target.value))} style={{ width: 140 }}>
@@ -588,7 +643,13 @@ export default function ProductDetail() {
                         {reviewSaving ? 'Posting...' : 'Post Review'}
                       </button>
                     </>
-                  )}
+                  ) : reviewGate === 'done' ? (
+                    <p className="text-muted">You have already reviewed this product. Thank you!</p>
+                  ) : reviewGate === 'login' ? (
+                    <p className="text-muted"><a href="/login">Log in</a> to review products you have bought.</p>
+                  ) : reviewGate === 'notbought' ? (
+                    <p className="text-muted">Only customers whose order for this product is completed can leave a review.</p>
+                  ) : null}
                 </div>
               </div>
             )}

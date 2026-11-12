@@ -7,6 +7,7 @@ export default function Reviews({ vendorId, onReplied }) {
   const [loading, setLoading] = useState(true)
   const [replyDrafts, setReplyDrafts] = useState({})
   const [saving, setSaving] = useState(null)
+  const [flagging, setFlagging] = useState(null)
 
   useEffect(() => {
     loadReviews()
@@ -16,7 +17,7 @@ export default function Reviews({ vendorId, onReplied }) {
     setLoading(true)
     const { data } = await supabase
       .from('reviews')
-      .select('*, products(name)')
+      .select('id, created_at, product_id, vendor_id, buyer_id, rating, comment, vendor_reply, vendor_seen, flagged, products(name)')
       .eq('vendor_id', vendorId)
       .order('id', { ascending: false })
     setReviews(data || [])
@@ -43,9 +44,26 @@ export default function Reviews({ vendorId, onReplied }) {
     onReplied?.()
   }
 
+  async function handleFlag(review) {
+    const reason = prompt('Why is this review unfair or fake? DUZA will check it, so please be specific.')
+    if (reason === null) return
+    if (!reason.trim()) {
+      alert('Please give a reason so DUZA can check it.')
+      return
+    }
+    setFlagging(review.id)
+    const { error } = await supabase.rpc('flag_review', { p_review_id: review.id, p_reason: reason.trim() })
+    setFlagging(null)
+    if (error) {
+      alert('Could not flag this review: ' + error.message)
+      return
+    }
+    loadReviews()
+  }
+
   if (loading) return <p className="text-muted">Loading reviews...</p>
 
-  const avgRating = reviews.length
+  const avgRating = reviews.length >= 3
     ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
     : null
 
@@ -54,12 +72,21 @@ export default function Reviews({ vendorId, onReplied }) {
       <h1 style={{ color: 'var(--ink)', marginBottom: 4 }}>Reviews</h1>
       <p className="text-muted" style={{ marginBottom: 20 }}>See what customers are saying about your products.</p>
 
-      {avgRating && (
-        <div className="card" style={{ marginBottom: 20, borderTop: '4px solid #d4a62a', maxWidth: 260 }}>
-          <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--ink)' }}>{avgRating} / 5</div>
-          <div className="text-muted" style={{ fontSize: 13 }}>Average rating across {reviews.length} review{reviews.length !== 1 ? 's' : ''}</div>
-        </div>
-      )}
+      <div className="card" style={{ marginBottom: 20, borderTop: '4px solid #d4a62a', maxWidth: 320 }}>
+        {avgRating ? (
+          <>
+            <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--ink)' }}>{avgRating} / 5</div>
+            <div className="text-muted" style={{ fontSize: 13 }}>Average rating across {reviews.length} reviews</div>
+          </>
+        ) : (
+          <>
+            <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--ink)' }}>Not rated yet</div>
+            <div className="text-muted" style={{ fontSize: 13 }}>
+              Your rating shows publicly after 3 reviews. You have {reviews.length}.
+            </div>
+          </>
+        )}
+      </div>
 
       {reviews.length === 0 && <p className="text-muted">No reviews yet.</p>}
 
@@ -94,6 +121,21 @@ export default function Reviews({ vendorId, onReplied }) {
               </button>
             </div>
           )}
+
+          <div style={{ marginTop: 12, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            {r.flagged ? (
+              <span className="badge badge-orange">🚩 Flagged. DUZA is checking it</span>
+            ) : (
+              <button
+                onClick={() => handleFlag(r)}
+                disabled={flagging === r.id}
+                className="btn btn-secondary"
+                style={{ padding: '6px 12px', fontSize: 13 }}
+              >
+                {flagging === r.id ? 'Flagging...' : '🚩 Flag this review'}
+              </button>
+            )}
+          </div>
         </div>
       ))}
     </div>

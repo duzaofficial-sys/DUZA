@@ -11,7 +11,10 @@ const navItems = [
   { key: 'promotions', label: 'Promotions', icon: '⭐' },
   { key: 'announcements', label: 'Announcements', icon: '📣' },
   { key: 'settings', label: 'Settings', icon: '⚙️' },
-  { key: 'payouts', label: 'Delivery Payouts', icon: '🎁' }
+  { key: 'payouts', label: 'Payouts', icon: '🎁' },
+  { key: 'reviews', label: 'Reviews', icon: '📝' },
+  { key: 'logistics', label: 'Logistics', icon: '🛵' },
+  { key: 'refunds', label: 'Refunds', icon: '↩️' }  
 ]
 
 export default function AdminLayout({ active, setActive, onLogout, badges: baseBadges = {}, children }) {

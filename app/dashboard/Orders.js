@@ -2,6 +2,9 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import OrderMessage from '../OrderMessage'
+import ReportThread from '../ReportThread'
+import PageLoader from '../PageLoader'
+import DeliveryTracker from '../DeliveryTracker'
 
 const statuses = ['pending', 'confirmed', 'processing', 'ready_for_delivery', 'completed', 'cancelled', 'refunded']
 
@@ -38,6 +41,8 @@ export default function Orders({ vendorId, onStatusChange }) {
   const [search, setSearch] = useState('')
   const [feeInputs, setFeeInputs] = useState({})
   const [busyId, setBusyId] = useState(null)
+  const [reportsByOrder, setReportsByOrder] = useState({})
+  const [myUserId, setMyUserId] = useState(null)
 
   useEffect(() => {
     load()
@@ -64,6 +69,15 @@ export default function Orders({ vendorId, onStatusChange }) {
     }
     setOrders(rows.map((o) => ({ ...o, items: items.filter((i) => i.order_id === o.id) })))
 
+    const { data: userData } = await supabase.auth.getUser()
+    setMyUserId(userData?.user?.id || null)
+    const { data: reportRows } = await supabase
+      .from('order_reports')
+      .select('*')
+      .eq('vendor_id', vendorId)
+    const reportMap = {}
+    for (const r of reportRows || []) reportMap[r.order_id] = r
+    setReportsByOrder(reportMap)
     const { data: requestRows } = await supabase
       .from('delivery_requests')
       .select('*')
@@ -76,7 +90,8 @@ export default function Orders({ vendorId, onStatusChange }) {
   }
 
   async function updateStatus(orderId, newStatus) {
-    await supabase.from('orders').update({ status: newStatus }).eq('id', orderId)
+    const { error } = await supabase.from('orders').update({ status: newStatus }).eq('id', orderId)
+    if (error) alert(error.message)
     load()
     onStatusChange?.()
   }
@@ -241,7 +256,7 @@ export default function Orders({ vendorId, onStatusChange }) {
         </select>
       </div>
 
-      {loading && <p className="text-muted">Loading orders...</p>}
+      {loading && <PageLoader compact label="Loading orders" />}
       {!loading && visible.length === 0 && <p className="text-muted">No orders found.</p>}
 
       {visible.map((order) => (
@@ -252,6 +267,11 @@ export default function Orders({ vendorId, onStatusChange }) {
               <p className="text-muted" style={{ fontSize: 13, margin: '4px 0' }}>
                 {new Date(order.created_at).toLocaleDateString()} · {order.delivery_method === 'delivery' ? 'Delivery' : 'Pickup'}
                 {Number(order.delivery_fee) > 0 ? ' (' + money(order.delivery_fee) + ')' : ''}
+                {Number(order.promo_delivery_fee) > 0 && (
+                  <>
+                    {' '}<s style={{ opacity: 0.6 }}>{money(order.promo_delivery_fee)}</s> <strong>FREE for the customer</strong>
+                  </>
+                )}
               </p>
               {order.items.map((it) => (
                 <p key={it.id} style={{ fontSize: 14, margin: '2px 0' }}>
@@ -263,6 +283,13 @@ export default function Orders({ vendorId, onStatusChange }) {
               <span className={`badge ${statusColors[order.status] || 'badge-orange'}`}>{statusLabels[order.status] || order.status}</span>
               <p style={{ fontWeight: 700, color: 'var(--ink)', marginTop: 8 }}>{money(order.total_amount)}</p>
               <p className="text-muted" style={{ fontSize: 12 }}>Payment: Paid via Paystack</p>
+                         {order.status === 'completed' && (
+                <p style={{ fontSize: 12, margin: '4px 0 0' }}>
+                  {order.received_at
+                    ? '✅ ' + (order.received_by === 'auto' ? 'Confirmed automatically' : 'Confirmed by the customer')
+                    : '⏳ Waiting for the customer. Confirms automatically ' + (order.receipt_deadline ? new Date(order.receipt_deadline).toLocaleString() : 'in 24 hours')}
+                </p>
+              )}   
             </div>
           </div>
 
@@ -287,9 +314,23 @@ export default function Orders({ vendorId, onStatusChange }) {
             </div>
             </>
           )}
+          <DeliveryTracker orderId={order.id} role="vendor" />          
           <div style={{ marginTop: 12 }}>
             <OrderMessage vendorId={vendorId} buyerId={order.buyer_id} orderId={order.id} from="vendor" />
           </div>
+                   {reportsByOrder[order.id] && (
+            <div style={{ marginTop: 12 }}>
+              <p style={{ fontSize: 14, fontWeight: 700, color: '#b45309', margin: 0 }}>
+                ⚠️ The customer reported a problem with this order
+              </p>
+              <ReportThread
+                report={reportsByOrder[order.id]}
+                role="vendor"
+                userId={myUserId}
+                onChange={load}
+              />
+            </div>
+          )} 
           <div style={{ marginTop: 12, borderTop: '1px solid var(--border)', paddingTop: 12 }}>
             {['cancelled', 'refunded'].includes(order.status) ? (
               <p style={{ fontSize: 14, margin: 0 }}>
@@ -309,6 +350,7 @@ export default function Orders({ vendorId, onStatusChange }) {
                   className="input"
                   style={{ display: 'inline-block', width: 200, marginBottom: 0 }}
                   value={order.status}
+                  disabled={order.status === 'completed'}
                   onChange={(e) => updateStatus(order.id, e.target.value)}
                 >
                   {updatable.map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}

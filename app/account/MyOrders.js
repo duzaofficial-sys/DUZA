@@ -4,7 +4,10 @@ import { supabase } from '../../lib/supabaseClient'
 import DeliveryRequests from './DeliveryRequests'
 import { estimateRange } from '../deliveryEstimate'
 import OrderMessage from '../OrderMessage'
-
+import ReportProblem from './ReportProblem'
+import ReviewOrder from './ReviewOrder'
+import DeliveryTracker from '../DeliveryTracker'
+import OrderItemsPanel from './OrderItemsPanel'
 const steps = ['pending', 'confirmed', 'processing', 'ready_for_delivery', 'completed']
 
 function stepLabel(step, method) {
@@ -43,12 +46,20 @@ function Tracker({ status, method }) {
     </div>
   )
 }
-
+function timeLeft(deadline) {
+  if (!deadline) return ''
+  const ms = new Date(deadline) - new Date()
+  if (ms <= 0) return 'a few minutes'
+  const h = Math.floor(ms / 3600000)
+  const m = Math.floor((ms % 3600000) / 60000)
+  return h > 0 ? h + 'h ' + m + 'm' : m + ' minutes'
+}
 export default function MyOrders({ userId, onChange }) {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState('all')
   const [cancellingId, setCancellingId] = useState(null)
+  const [receivingId, setReceivingId] = useState(null)
 
   useEffect(() => {
     load()
@@ -123,7 +134,24 @@ export default function MyOrders({ userId, onChange }) {
     await load()
     onChange?.()
   }
-
+  async function confirmReceived(order) {
+    setReceivingId(order.id)
+    const { data: sessionData } = await supabase.auth.getSession()
+    const token = sessionData?.session?.access_token
+    const res = await fetch('/api/orders/receive', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({ orderId: order.id })
+    })
+    const result = await res.json().catch(() => ({}))
+    setReceivingId(null)
+    if (!res.ok || result.error) {
+      alert(result.error || 'Could not confirm. Please try again.')
+      return
+    }
+    await load()
+    onChange?.()
+  }
   let visible = orders
   if (filter === 'inprogress') {
     visible = orders.filter((o) => !['completed', 'cancelled', 'refunded'].includes(o.status))
@@ -179,6 +207,9 @@ export default function MyOrders({ userId, onChange }) {
               {order.items.map((it) => (
                 <p key={it.id} style={{ fontSize: 14, margin: '2px 0' }}>
                   {it.products?.name || 'Product'}{it.variant_label ? ' (' + it.variant_label + ')' : ''} × {it.quantity} — ₦{it.price_at_purchase}
+                  {order.status === 'completed' && it.product_id && (
+                    <> · <a href={'/product/' + it.product_id + '#reviews'}>⭐ Rate</a></>
+                  )}    
                 </p>
               ))}
             </div>
@@ -192,7 +223,10 @@ export default function MyOrders({ userId, onChange }) {
               {Number(order.promo_delivery_fee) > 0 && (
               <p style={{ fontSize: 13, margin: '10px 0 0', color: 'var(--success)' }}>
               🎁 Delivery: <s style={{ opacity: 0.6 }}>₦{Number(order.promo_delivery_fee).toLocaleString()}</s> FREE, paid by DUZA.
-              </p>
+               {Number(order.promo_discount) > 0 && (
+                <> · <strong style={{ color: 'var(--success)' }}>🎁 Promo −₦{Number(order.promo_discount).toLocaleString()}</strong></>
+               )}
+             </p>
             )}
               {Number(order.rider_fee) > 0 && (
               <p style={{ fontSize: 13, margin: '10px 0 0', color: '#b45309' }}>
@@ -200,9 +234,48 @@ export default function MyOrders({ userId, onChange }) {
               </p>
             )}
             {!closed && <Tracker status={order.status} method={order.delivery_method} />}
+            <DeliveryTracker orderId={order.id} role="buyer" />   
+            <OrderItemsPanel order={order} />   
             <div style={{ marginTop: 14 }}>
               <OrderMessage vendorId={order.vendor_id} buyerId={userId} orderId={order.id} from="buyer" />
-            </div>           
+            </div> 
+            {!closed && order.status !== 'pending' && (
+  <ReportProblem order={order} userId={userId} />
+)}
+{/* {order.status === 'completed' && <ReviewOrder order={order} userId={userId} />} */}
+      
+            {order.status === 'completed' && (
+              <div style={{ background: 'var(--tint)', borderRadius: 10, padding: 12, marginTop: 14, fontSize: 14 }}>
+                {order.received_at ? (
+                  <span style={{ color: 'var(--success)', fontWeight: 600 }}>
+                    ✅ Confirmed{order.received_by === 'auto' ? ' (confirmed automatically)' : ''}
+                  </span>
+                ) : (
+                  <>
+                    <p style={{ margin: '0 0 6px', fontWeight: 600, color: 'var(--ink)' }}>
+                      {order.delivery_mode === 'logistics'
+                        ? '📦 Your package was delivered with your code.'
+                        : '📦 Is your package confirmed?'}
+                    </p>
+                    <p style={{ margin: '0 0 10px' }}>
+                      {order.delivery_mode === 'logistics'
+                        ? 'Please check that everything is correct and as described, then confirm within '
+                        : 'Please check that you have it and that it is as described, then confirm within '}
+                      <strong>{timeLeft(order.receipt_deadline)}</strong>. If you do nothing, we will confirm it for you.
+                      Something wrong? Report a problem instead.
+                    </p>
+                    <button
+                      onClick={() => confirmReceived(order)}
+                      disabled={receivingId === order.id}
+                      className="btn"
+                      style={{ padding: '8px 16px', fontSize: 14 }}
+                    >
+                      {receivingId === order.id ? 'Saving...' : '✅ Yes, I have confirmed it'}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
             {order.status === 'pending' && (
               <div style={{ marginTop: 14 }}>
                 <button
