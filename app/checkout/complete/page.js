@@ -36,17 +36,31 @@ export default function CheckoutComplete() {
     async function run() {
         warmUp()    
       const params = new URLSearchParams(window.location.search)
-      const reference = params.get('reference') || params.get('trxref')
-      if (!reference) {
-        setState('failed')
-        setMessage('We could not find your payment reference.')
-        return
-      }
       const { data: sessionData } = await supabase.auth.getSession()
       const token = sessionData?.session?.access_token
       if (!token) {
         setState('failed')
         setMessage('Please log in again to see your order.')
+        return
+      }
+
+      // Monnify may not send our reference back. So: the link first, then ask the server, then our own note.
+      let reference = params.get('reference') || params.get('trxref') || params.get('paymentReference')
+      if (!reference) {
+        try {
+          const res = await fetch('/api/checkout/latest', { headers: { Authorization: 'Bearer ' + token } })
+          const latest = await res.json().catch(() => ({}))
+          reference = latest.reference || null
+        } catch (e) {}
+      }
+      if (!reference) {
+        try {
+          reference = localStorage.getItem('duzaLastRef')
+        } catch (e) {}
+      }
+      if (!reference) {
+        setState('failed')
+        setMessage('We could not find your payment reference. If you paid, your order will still appear in My Orders in a minute.')
         return
       }
 
