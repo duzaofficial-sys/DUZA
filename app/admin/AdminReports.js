@@ -16,6 +16,7 @@ export default function AdminReports({ onChange }) {
   const [reports, setReports] = useState([])
   const [orders, setOrders] = useState({})
   const [vendors, setVendors] = useState({})
+  const [itemNames, setItemNames] = useState({})  
   const [adminId, setAdminId] = useState(null)
   const [filter, setFilter] = useState('open')
   const [openId, setOpenId] = useState(null)
@@ -52,6 +53,13 @@ export default function AdminReports({ onChange }) {
       const vendorMap = {}
       for (const v of vendorRows || []) vendorMap[v.id] = v.name
       setVendors(vendorMap)
+          const itemIds = list.map((r) => r.order_item_id).filter(Boolean)
+      if (itemIds.length > 0) {
+        const { data: itemRows } = await supabase.from('order_items').select('id, products(name)').in('id', itemIds)
+        const names = {}
+        for (const it of itemRows || []) names[it.id] = (it.products && it.products.name) || 'Product'
+        setItemNames(names)
+      }  
     }
     setLoading(false)
   }
@@ -66,7 +74,7 @@ export default function AdminReports({ onChange }) {
         ⚠️ Customer reports {openCount > 0 ? '(' + openCount + ' open)' : ''}
       </h3>
       <p className="text-muted" style={{ fontSize: 13, marginBottom: 12 }}>
-        Your decision is saved here and shown to the customer and the shop. To send a refund, use your Paystack dashboard for now.
+       Your decision is shown to the customer and the shop. When you choose a refund, DUZA sends it to the customer and takes the shop's share off its payout.
       </p>
 
       <div className="card" style={{ marginBottom: 12 }}>
@@ -97,7 +105,11 @@ export default function AdminReports({ onChange }) {
                     · {vendors[r.vendor_id] || 'Shop #' + r.vendor_id}
                     {order ? ' · ' + (order.buyer_name || 'Customer') + ' · ₦' + Number(order.total_amount || 0).toLocaleString() : ''}
                   </span>
-                  <p style={{ fontSize: 14, margin: '4px 0 0' }}>{reasonLabel[r.reason] || r.reason}</p>
+                    <p style={{ fontSize: 14, margin: '4px 0 0' }}>
+                    {r.order_item_id ? (itemNames[r.order_item_id] || 'Product') + ': ' : 'Whole order: '}
+                    {reasonLabel[r.reason] || r.reason}
+                    {r.wants_refund && <span className="badge badge-orange" style={{ marginLeft: 8 }}>Refund asked</span>}
+                  </p>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <span className={'badge ' + (r.status === 'open' ? 'badge-orange' : 'badge-green')}>

@@ -14,9 +14,13 @@ const reasonLabel = {
 }
 
 const decisionLabel = {
-  full_refund: 'Full refund (item and delivery)',
-  partial_refund: 'Partial refund (item cost only)',
+  full_refund: 'Refund of the product and delivery',
+  partial_refund: 'Refund of the product',
   rejected: 'No refund'
+}
+
+function money(v) {
+  return '₦' + Number(v || 0).toLocaleString()
 }
 
 export default function ReportThread({ report, role, userId, onChange }) {
@@ -25,14 +29,41 @@ export default function ReportThread({ report, role, userId, onChange }) {
   const [files, setFiles] = useState([])
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
-  const [decision, setDecision] = useState(report.admin_decision || 'full_refund')
+  const [item, setItem] = useState(null)
+  const [cash, setCash] = useState(null)
+  const [decision, setDecision] = useState(report.admin_decision || (report.wants_refund ? 'partial_refund' : 'rejected'))
+  const [amount, setAmount] = useState('')
+  const [shopShare, setShopShare] = useState('')
   const [note, setNote] = useState(report.admin_note || '')
+  const [selfRefunded, setSelfRefunded] = useState(false)
+  const [manualRef, setManualRef] = useState('')
   const [saving, setSaving] = useState(false)
+  const [decisionError, setDecisionError] = useState('')
   const resolved = report.status === 'resolved'
 
   useEffect(() => {
     loadMessages()
+    loadItem()
   }, [report.id])
+
+  useEffect(() => {
+    if (role === 'admin' && !resolved) {
+      supabase.rpc('admin_report_money', { p_report: report.id }).then(({ data }) => setCash(data || null))
+    }
+  }, [report.id])
+
+  // Suggest amounts when the admin changes the decision
+  useEffect(() => {
+    if (!cash) return
+    if (decision === 'rejected') {
+      setAmount('')
+      setShopShare('')
+      return
+    }
+    const base = Number(cash.item_amount || 0)
+    setAmount(String(decision === 'full_refund' ? base + Number(cash.delivery_paid || 0) : base))
+    setShopShare(String(base))
+  }, [decision, cash])
 
   async function loadMessages() {
     const { data } = await supabase
@@ -41,6 +72,16 @@ export default function ReportThread({ report, role, userId, onChange }) {
       .eq('report_id', report.id)
       .order('created_at', { ascending: true })
     setMessages(data || [])
+  }
+
+  async function loadItem() {
+    if (!report.order_item_id) return
+    const { data } = await supabase
+      .from('order_items')
+      .select('quantity, price_at_purchase, variant_label, products(name)')
+      .eq('id', report.order_item_id)
+      .maybeSingle()
+    setItem(data || null)
   }
 
   function pickFiles(e) {
@@ -84,22 +125,40 @@ export default function ReportThread({ report, role, userId, onChange }) {
   }
 
   async function saveDecision() {
-    const sure = confirm('Save this decision: ' + decisionLabel[decision] + '? This closes the report.')
-    if (!sure) return
+    setDecisionError('')
+    const refunding = decision !== 'rejected'
+    if (refunding && !(Number(amount) > 0)) {
+      setDecisionError('Enter the refund amount.')
+      return
+    }
+    if (refunding && selfRefunded && manualRef.trim().length < 3) {
+      setDecisionError('Enter the reference of the refund you sent.')
+      return
+    }
+    const summary = refunding
+      ? (selfRefunded ? 'Record a refund of ' : 'Send a refund of ') + money(amount) + ' to the customer, taking ' + money(shopShare || 0) + ' from the shop?'
+      : 'Close this report with no refund?'
+    if (!confirm(summary)) return
+
     setSaving(true)
-    const { data, error: decisionError } = await supabase
-      .from('order_reports')
-      .update({
-        admin_decision: decision,
-        admin_note: note.trim() || null,
-        status: 'resolved',
-        decided_at: new Date().toISOString()
+    const { data: sessionData } = await supabase.auth.getSession()
+    const token = sessionData?.session?.access_token
+    const res = await fetch('/api/admin/reports/decide', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+      body: JSON.stringify({
+        reportId: report.id,
+        decision,
+        amount: Number(amount || 0),
+        vendorShare: Number(shopShare || 0),
+        note,
+        manualReference: selfRefunded ? manualRef.trim() : ''
       })
-      .eq('id', report.id)
-      .select()
+    })
+    const result = await res.json().catch(() => ({}))
     setSaving(false)
-    if (decisionError || !data || data.length === 0) {
-      alert('Could not save. Make sure you are logged in with two-step login.')
+    if (!res.ok || result.error) {
+      setDecisionError(result.error || 'Could not save. Make sure you are logged in with two-step login.')
       return
     }
     onChange?.()
@@ -110,18 +169,18 @@ export default function ReportThread({ report, role, userId, onChange }) {
       <strong style={{ color: 'var(--ink)' }}>
         Problem report: {reasonLabel[report.reason] || report.reason}
       </strong>
+      <p className="text-muted" style={{ fontSize: 13, margin: '4px 0 0' }}>
+        {report.order_item_id
+          ? 'Product: ' + (item && item.products ? item.products.name : '...') + (item && item.variant_label ? ' (' + item.variant_label + ')' : '')
+          : 'About the whole order'}
+        {report.wants_refund && <span className="badge badge-orange" style={{ marginLeft: 8 }}>Customer asked for a refund</span>}
+      </p>
 
       <div style={{ marginTop: 12 }}>
         {messages.map((m) => (
           <div
             key={m.id}
-            style={{
-              background: m.sender_role === role ? 'var(--tint)' : '#f8fafc',
-              borderRadius: 10,
-              padding: 10,
-              marginBottom: 8,
-              fontSize: 14
-            }}
+            style={{ background: m.sender_role === role ? 'var(--tint)' : '#f8fafc', borderRadius: 10, padding: 10, marginBottom: 8, fontSize: 14 }}
           >
             <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)', marginBottom: 4 }}>
               {roleLabel[m.sender_role]} · {new Date(m.created_at).toLocaleString()}
@@ -143,17 +202,12 @@ export default function ReportThread({ report, role, userId, onChange }) {
       {resolved ? (
         <div style={{ background: 'var(--tint)', borderRadius: 10, padding: 10, fontSize: 14 }}>
           ✅ Resolved: <strong>{decisionLabel[report.admin_decision]}</strong>
+          {report.refund_amount ? <div style={{ marginTop: 4 }}>Refunded: {money(report.refund_amount)}</div> : null}
           {report.admin_note ? <div style={{ marginTop: 4 }}>Note from DUZA: {report.admin_note}</div> : null}
         </div>
       ) : (
         <>
-          <textarea
-            className="input"
-            rows={3}
-            placeholder="Write a reply..."
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
+          <textarea className="input" rows={3} placeholder="Write a reply..." value={text} onChange={(e) => setText(e.target.value)} />
           <input type="file" accept="image/*" multiple onChange={pickFiles} />
           {error && <p style={{ color: '#b91c1c', fontSize: 13, marginTop: 8 }}>{error}</p>}
           <div style={{ marginTop: 10 }}>
@@ -165,20 +219,35 @@ export default function ReportThread({ report, role, userId, onChange }) {
           {role === 'admin' && (
             <div style={{ borderTop: '1px solid #e2e8f0', marginTop: 16, paddingTop: 14 }}>
               <strong style={{ color: 'var(--ink)' }}>Admin decision</strong>
+              {cash && (
+                <p className="text-muted" style={{ fontSize: 13, margin: '6px 0 0' }}>
+                  Product {money(cash.item_amount)} · delivery paid {money(cash.delivery_paid)} · customer paid {money(cash.customer_paid)} · already refunded {money(cash.refunded_so_far)} · paid out to the shop {money(cash.paid_out_to_shop)}
+                  {!cash.tracked && ' · This order has no money record (it was paid before the new system), so use "I refunded it myself".'}
+                </p>
+              )}
               <select className="input" style={{ marginTop: 8 }} value={decision} onChange={(e) => setDecision(e.target.value)}>
-                <option value="full_refund">Full refund (vendor's fault: item and delivery)</option>
-                <option value="partial_refund">Partial refund (buyer remorse: item cost only)</option>
+                <option value="partial_refund">Refund the product</option>
+                <option value="full_refund">Refund the product and the delivery</option>
                 <option value="rejected">No refund</option>
               </select>
-              <textarea
-                className="input"
-                rows={2}
-                placeholder="Note to the customer and shop (optional)"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
+              {decision !== 'rejected' && (
+                <>
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>Refund to the customer (₦)</label>
+                  <input className="input" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                  <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>Taken from the shop (₦). Use 0 if it was DUZA's fault.</label>
+                  <input className="input" type="number" value={shopShare} onChange={(e) => setShopShare(e.target.value)} />
+                  <label style={{ display: 'block', fontSize: 14, marginBottom: 8 }}>
+                    <input type="checkbox" checked={selfRefunded} onChange={(e) => setSelfRefunded(e.target.checked)} /> I refunded it myself
+                  </label>
+                  {selfRefunded && (
+                    <input className="input" placeholder="Reference of the refund you sent" value={manualRef} onChange={(e) => setManualRef(e.target.value)} />
+                  )}
+                </>
+              )}
+              <textarea className="input" rows={2} placeholder="Note to the customer and shop (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+              {decisionError && <p style={{ color: '#b91c1c', fontSize: 13, margin: '0 0 8px' }}>{decisionError}</p>}
               <button className="btn" style={{ padding: '8px 16px', fontSize: 14 }} onClick={saveDecision} disabled={saving}>
-                {saving ? 'Saving...' : 'Save decision and close report'}
+                {saving ? 'Saving...' : decision === 'rejected' ? 'Close report, no refund' : selfRefunded ? 'Record refund and close report' : 'Send refund and close report'}
               </button>
             </div>
           )}

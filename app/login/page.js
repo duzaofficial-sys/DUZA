@@ -275,7 +275,15 @@ export default function LoginPage() {
 
           {mode === 'signup' ? (
             <>
-              <button type="button" className="auth-btn" onClick={handleSignUp}>Create Account</button>
+            <button type="button" className="auth-btn" onClick={handleSignUp}>Create Account</button>
+            <p className="text-muted" style={{ fontSize: 12, margin: '12px 0 0', textAlign: 'center', lineHeight: 1.6 }}>
+            By creating an account you agree to our{' '}
+            <a href="/legal/terms" target="_blank" rel="noopener noreferrer">Terms and Conditions</a>,{' '}
+            <a href="/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and{' '}
+            <a href="/legal/refunds-delivery" target="_blank" rel="noopener noreferrer">Refund and Delivery Policy</a>.
+            Shops also agree to the{' '}
+            <a href="/legal/vendor-terms" target="_blank" rel="noopener noreferrer">Vendor Terms</a>.
+          </p>  
               <p className="auth-hint">Next you'll read and accept the terms. Your account is created when you accept.</p>
             </>
           ) : (

@@ -11,7 +11,7 @@ const navItems = [
   { key: 'customers', label: 'Customers', icon: '👥' },
   { key: 'messages', label: 'Messages', icon: '💬' },
   { key: 'promotions', label: 'Promotions', icon: '⭐' },
-  { key: 'reviews', label: 'Reviews', icon: '📝' },
+  { key: 'payouts', label: 'Payouts', icon: '💰' },
   { key: 'notifications', label: 'Notifications', icon: '🔔' },
   { key: 'analytics', label: 'Store Analytics', icon: '📈' },
   { key: 'settings', label: 'Store Settings', icon: '⚙️' },

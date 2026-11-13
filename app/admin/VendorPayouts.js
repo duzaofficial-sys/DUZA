@@ -313,14 +313,15 @@ export default function VendorPayouts({ onChange }) {
               <div style={{ borderTop: '1px solid var(--border)', marginTop: 14, paddingTop: 10 }}>
                 {!d && <p className="text-muted">Loading...</p>}
                 {d && d.history.length === 0 && <p className="text-muted">No payouts recorded yet.</p>}
-                {d && d.history.map((h) => (
-                  <div key={h.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--border)', fontSize: 14 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                      <strong>{money(h.amount)}</strong>
-                      <span className="badge badge-green">{h.status}</span>
-                      <span>Ref: {h.reference}</span>
-                      <span className="text-muted">{h.paid_on ? new Date(h.paid_on).toLocaleDateString() : ''}</span>
-                    </div>
+{d && d.history.map((h) => (
+  <div key={h.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--border)', fontSize: 14 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+      <strong>{money(h.amount)}</strong>
+      <span className="badge badge-green">{h.status}</span>
+      <span>Ref: {h.reference}</span>
+      <a href={'/slip/' + h.id} target="_blank" rel="noreferrer">🧾 Slip</a>
+      <span className="text-muted">{h.paid_on ? new Date(h.paid_on).toLocaleDateString() : ''}</span>
+    </div>
                     <div className="text-muted" style={{ fontSize: 12, marginTop: 2 }}>
                       {h.method} · covered {h.orders_count} order{h.orders_count === 1 ? '' : 's'} · recorded by admin {String(h.recorded_by || '').slice(0, 8)}
                       {h.notes ? ' · ' + h.notes : ''}

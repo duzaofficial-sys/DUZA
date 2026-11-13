@@ -28,7 +28,11 @@ const LIMITS = {
   default_delivery_fee: [0, 100000],
   extra_item_delivery_fee: [0, 100000],
   rider_pay_after_confirmation: [0, 1],
-  refund_window_days: [1, 60]
+  refund_window_days: [1, 60],
+    delivery_markup: [0, 5000],
+  processor_fee_bps: [0, 1000],
+  processor_fee_cap: [0, 100000],
+  customer_bears_processor_fee: [0, 1]
 }
 
 function fail(message, status = 400) {

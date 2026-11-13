@@ -3,13 +3,14 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "./Navbar";
 import SmoothNav from './SmoothNav'
-import OnboardingTour from './OnboardingTour'
 import AccessGuard from "./AccessGuard";
 import CartGuard from './CartGuard'
 import RefCapture from './RefCapture'
 import Script from 'next/script'
 import UserAlerts from './UserAlerts'
-
+import SiteFooter from './SiteFooter'
+import GuideTour from './GuideTour'
+import SetupGate from './SetupGate'
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <Navbar />
+        <SetupGate />
         <Script id="theme-init" strategy="beforeInteractive">
           {`try{if(localStorage.getItem('theme')==='dark'){document.documentElement.setAttribute('data-theme','dark')}}catch(e){}`}
         </Script>
@@ -39,8 +41,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <UserAlerts />
         <RefCapture />
         <SmoothNav />
-        <OnboardingTour />
+        <GuideTour />
         <AccessGuard>{children}</AccessGuard>
+        <SiteFooter />
       </body>
     </html>
   );

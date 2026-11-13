@@ -90,7 +90,7 @@ export default function CheckoutComplete() {
       try {
         const { data: o } = await supabase
           .from('orders')
-          .select('id, total_amount, delivery_method, promo_delivery_fee')
+          .select('id, total_amount, delivery_method, delivery_mode, promo_delivery_fee')
           .eq('id', result.orderId)
           .maybeSingle()
         const { data: items } = await supabase
@@ -98,17 +98,17 @@ export default function CheckoutComplete() {
           .select('quantity, price_at_purchase, variant_label, products(name)')
           .eq('order_id', result.orderId)
         const { data: shop } = await supabase.from('vendors').select('name').eq('id', result.vendorId).maybeSingle()
-        const { data: codeRow } = await supabase.from('delivery_codes').select('code').eq('order_id', result.orderId).maybeSingle()
-        setDeliveryCode(codeRow ? codeRow.code : '')
-        setOrder({
-          id: result.orderId,
-          shop: shop ? shop.name : '',
-          total: o ? o.total_amount : 0,
-          method: o ? o.delivery_method : '',
-          freeDelivery: o ? Number(o.promo_delivery_fee || 0) : 0,
-          items: items || [],
-          loaded: true
-        })
+               let found = ''
+        for (let i = 0; i < 8; i++) {
+          const { data: codeRow } = await supabase.from('delivery_codes').select('code').eq('order_id', result.orderId).maybeSingle()
+          if (codeRow) {
+            found = codeRow.code
+            break
+          }
+          if (!o || o.delivery_mode !== 'logistics') break
+          await new Promise((r) => setTimeout(r, 1000))
+        }
+        setDeliveryCode(found)
       } catch (e) {
         setOrder((current) => ({ ...current, loaded: true }))
       }
@@ -218,15 +218,6 @@ export default function CheckoutComplete() {
             </div>
           </div>
 
-          <button
-            type="button"
-            className="oc-primary"
-            style={{ border: 'none', cursor: 'pointer' }}
-            onClick={() => {
-              console.log('TRACK clicked')
-              window.location.assign('/account?tab=orders')
-            }}
-          >
           {deliveryCode && (
             <div className="oc-card" style={{ display: 'block', textAlign: 'center' }}>
               <div className="text-muted" style={{ fontSize: 13 }}>Your delivery code</div>
@@ -235,7 +226,14 @@ export default function CheckoutComplete() {
                 Give this code to the rider only when your order is in your hands. You can find it again in My Orders.
               </p>
             </div>
-          )}            
+          )}
+
+          <button
+            type="button"
+            className="oc-primary"
+            style={{ border: 'none', cursor: 'pointer' }}
+            onClick={() => window.location.assign('/account?tab=orders')}
+          >
             Track Order
           </button>
           {itemsLeft > 0 && (

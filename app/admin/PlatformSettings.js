@@ -23,7 +23,11 @@ const FIELDS = [
   { key: 'delivery_code_max_tries', label: 'Delivery code: wrong tries before it locks', hint: 'After this many wrong codes, an admin has to confirm the delivery.' },
   { key: 'default_delivery_fee', label: 'Delivery fee per order (naira)', hint: 'What a customer pays for DUZA rider delivery. You can set a different fee on any product.' },
   { key: 'extra_item_delivery_fee', label: 'Extra delivery fee for each additional product (naira)', hint: 'Two products cost the fee plus this amount. One order, one rider, one code.' },
-  { key: 'rider_pay_after_confirmation', label: 'Pay riders only after the customer confirms (1 = yes, 0 = pay once delivered)', hint: 'Follows your agreement with the logistics company.' }
+  { key: 'rider_pay_after_confirmation', label: 'Pay riders only after the customer confirms (1 = yes, 0 = pay once delivered)', hint: 'Follows your agreement with the logistics company.' },
+  { key: 'delivery_markup', label: 'DUZA add-on on every paid delivery (naira)', hint: 'Added to the delivery amount the customer sees. Riders never see it.' },
+  { key: 'processor_fee_bps', label: 'Payment fee rate (150 means 1.5%)', hint: 'Monnify\'s fee rate. Charged to the customer inside the service fee.' },
+  { key: 'processor_fee_cap', label: 'Payment fee limit (naira)', hint: 'The most the payment fee can be. Monnify caps it at 2,000.' },
+  { key: 'customer_bears_processor_fee', label: 'Customer pays the payment fee (1 = yes, 0 = DUZA pays)', hint: 'Applies to new orders.' }
 
 ]
 

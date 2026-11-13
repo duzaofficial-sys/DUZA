@@ -7,7 +7,7 @@ import OrderMessage from '../OrderMessage'
 import ReportProblem from './ReportProblem'
 import ReviewOrder from './ReviewOrder'
 import DeliveryTracker from '../DeliveryTracker'
-import OrderItemsPanel from './OrderItemsPanel'
+// import OrderItemsPanel from './OrderItemsPanel'
 const steps = ['pending', 'confirmed', 'processing', 'ready_for_delivery', 'completed']
 
 function stepLabel(step, method) {
@@ -234,8 +234,7 @@ export default function MyOrders({ userId, onChange }) {
               </p>
             )}
             {!closed && <Tracker status={order.status} method={order.delivery_method} />}
-            <DeliveryTracker orderId={order.id} role="buyer" />   
-            <OrderItemsPanel order={order} />   
+            <DeliveryTracker orderId={order.id} role="buyer" />    
             <div style={{ marginTop: 14 }}>
               <OrderMessage vendorId={order.vendor_id} buyerId={userId} orderId={order.id} from="buyer" />
             </div> 

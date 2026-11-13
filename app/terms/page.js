@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '../../lib/supabaseClient'
 import { playSound } from '../sounds'
+import LegalDocument from '../legal/LegalDocument'
+import { docs } from '../legal/content'
 
 const customerTerms = [
   { title: '1. Your Account', text: 'You must give accurate information when you sign up and keep your password safe. You are responsible for everything that happens under your account.' },
@@ -208,22 +210,15 @@ export default function Terms() {
             Please read and accept these terms to continue to DUZA.
           </p>
 
-          <div style={{
-            maxHeight: 340,
-            overflowY: 'auto',
-            border: '1px solid #bbf7d0',
-            borderRadius: 8,
-            padding: 16,
-            marginBottom: 16,
-            background: 'var(--tint)'
-          }}>
-            {terms.map((t) => (
-              <div key={t.title} style={{ marginBottom: 14 }}>
-                <h3 style={{ fontSize: 15, marginBottom: 4, color: 'var(--ink)' }}>{t.title}</h3>
-                <p style={{ fontSize: 14, color: 'var(--text-muted)', margin: 0 }}>{t.text}</p>
-              </div>
-            ))}
-          </div>
+  <div style={{ maxHeight: 380, overflowY: 'auto', border: '1px solid var(--border)', borderRadius: 12, padding: 16, marginBottom: 12 }}>
+  <LegalDocument doc={role === 'vendor' ? docs['vendor-terms'] : docs.terms} compact />
+</div>
+
+<p className="text-muted" style={{ fontSize: 13, marginBottom: 12 }}>
+  Also read:{' '}
+  <a href="/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> ·{' '}
+  <a href="/legal/refunds-delivery" target="_blank" rel="noopener noreferrer">Refund and Delivery Policy</a>
+</p>
 
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, fontSize: 14 }}>
             <input

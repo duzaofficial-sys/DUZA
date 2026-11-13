@@ -15,6 +15,8 @@ import Promotions from './Promotions'
 import Analytics from './Analytics'
 import Notifications from './Notifications'
 import PageLoader, { vendorTips } from '../PageLoader'
+import MyPayouts from './MyPayouts'
+import SectionSeen from './SectionSeen'
 
 export default function Dashboard() {
   const router = useRouter()
@@ -63,6 +65,9 @@ export default function Dashboard() {
       await loadUnreadReviews(vendorData.id)
       await loadWaitingRequests(vendorData.id)
       setLoading(false)
+
+      const go = new URLSearchParams(window.location.search).get('go')
+      if (go) setActive(go)
     }
     init()
   }, [])
@@ -149,6 +154,7 @@ async function loadUnreadNotifications(vId) {
         notifications: unreadNotifCount
       }}
     >
+      <SectionSeen active={active} />
           {daysLeft !== null && daysLeft <= 7 && (
         <div
           className="card"
@@ -209,6 +215,7 @@ async function loadUnreadNotifications(vId) {
       {active === 'settings' && <StoreSettings vendorId={vendorId} />}
       {active === 'messages' && <Messages vendorId={vendorId} onRead={() => loadStats(vendorId)} />}
       {active === 'reviews' && <Reviews vendorId={vendorId} onReplied={() => loadUnreadReviews(vendorId)} />}
+      {active === 'payouts' && <MyPayouts />}
       {active === 'promotions' && <Promotions vendorId={vendorId} />}
       {active === 'analytics' && <Analytics vendorId={vendorId} />}
       {active === 'notifications' && <Notifications vendorId={vendorId} onRead={() => loadUnreadNotifications(vendorId)} />}

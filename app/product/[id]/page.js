@@ -206,11 +206,6 @@ export default function ProductDetail() {
     })
     setSending(false)
     if (!error) {
-      await supabase.from('notifications').insert({
-        vendor_id: product.vendor_id,
-        type: 'message',
-        message: `New message about ${product.name}`
-      })
       setMessageText('')
       setMessageSent(true)
     }
