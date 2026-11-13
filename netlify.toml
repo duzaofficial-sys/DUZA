@@ -1,0 +1,4 @@
+[build.environment]
+  # Build caches are never deployed; skip them in secrets scanning so
+  # server-only env values held in Next/Turbopack caches don't fail the build.
+  SECRETS_SCAN_OMIT_PATHS = ".netlify/.next/cache,.netlify/.next/cache/**,.next/cache,.next/cache/**"
