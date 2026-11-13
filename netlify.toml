@@ -1,0 +1,7 @@
+[build]
+  command = "npm run build"
+
+[build.environment]
+  # Next.js/Turbopack build caches are internal and never served to visitors,
+  # but they can contain server-side env values. Skip them during secrets scanning.
+  SECRETS_SCAN_OMIT_PATHS = ".next/cache/**,.netlify/.next/cache/**"
