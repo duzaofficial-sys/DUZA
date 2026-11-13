@@ -518,7 +518,14 @@ export async function POST(req) {
 
   }
 
-   const origin = process.env.SITE_URL || req.headers.get('origin') || new URL(req.url).origin
+   // Use the address the customer is really on. SITE_URL is only a backup, and is cleaned up if it is used.
+  let origin = req.headers.get('origin')
+  if (!origin && process.env.SITE_URL) {
+    try {
+      origin = new URL(process.env.SITE_URL).origin
+    } catch (e) {}
+  }
+  if (!origin) origin = new URL(req.url).origin
   const init = await paystackRequest('/transaction/initialize', {
     method: 'POST',
     body: JSON.stringify({
