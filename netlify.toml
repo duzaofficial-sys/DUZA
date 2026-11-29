@@ -1,0 +1,4 @@
+[build.environment]
+  # SMTP_USER is the generic Resend username ("resend"), which also appears in
+  # Supabase library code, so it triggers false positives in secrets scanning.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY,PAYMENT_PROVIDER,MONNIFY_BASE_URL,SITE_URL,SMTP_USER"
