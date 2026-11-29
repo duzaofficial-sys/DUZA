@@ -182,7 +182,7 @@ export default function StoreSettings({ vendorId }) {
       <p className="text-muted" style={{ marginBottom: 20 }}>Manage your account, payments, and preferences.</p>
 
       {/* Account */}
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', marginBottom: 20 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', marginBottom: 20 }}>
         <p className="section-label">ACCOUNT</p>
         <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>👤 Account Information</h3>
 
@@ -206,7 +206,7 @@ export default function StoreSettings({ vendorId }) {
       </div>
 
       {/* Payment */}
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', marginBottom: 20 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', marginBottom: 20 }}>
         <p className="section-label">PAYMENT</p>
         <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>💳 Payment Information</h3>
 
@@ -241,7 +241,7 @@ export default function StoreSettings({ vendorId }) {
       </div>
 
       {/* Delivery */}
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', marginBottom: 20 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', marginBottom: 20 }}>
         <p className="section-label">DELIVERY</p>
         <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>🚚 Delivery Settings</h3>
 
@@ -297,7 +297,7 @@ export default function StoreSettings({ vendorId }) {
         </button>
       </div>
       {/* Store page */}
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', marginBottom: 20 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', marginBottom: 20 }}>
         <p className="section-label">STORE PAGE</p>
         <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>🏪 What customers see</h3>
         <label style={{ display: 'block', marginBottom: 8 }}>
@@ -311,7 +311,7 @@ export default function StoreSettings({ vendorId }) {
         <button onClick={handleSavePage} className="btn btn-secondary">Save</button>
       </div>
       {/* Notifications */}
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', marginBottom: 20 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', marginBottom: 20 }}>
         <p className="section-label">NOTIFICATIONS</p>
         <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>🔔 Notification Preferences</h3>
 
@@ -332,7 +332,7 @@ export default function StoreSettings({ vendorId }) {
       </div>
 
       {/* Return/Refund */}
-      <div className="card" style={{ borderTop: '5px solid #d4a62a' }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37' }}>
         <p className="section-label">POLICIES</p>
         <h3 style={{ color: 'var(--ink)', marginBottom: 10 }}>↩️ Return & Refund Information</h3>
         <p className="text-muted" style={{ fontSize: 14 }}>

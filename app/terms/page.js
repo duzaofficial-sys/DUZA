@@ -106,7 +106,9 @@ export default function Terms() {
       // The account is created only now, after the terms are accepted
       const { error: signUpError } = await supabase.auth.signUp({
         email: pending.email,
-        password: pending.password
+        password: pending.password,
+        options:
+       { emailRedirectTo: window.location.origin + '/auth/callback?role=' + role }       
       })
       const exists = signUpError && signUpError.message.toLowerCase().includes('already')
       if (signUpError && !exists) {
@@ -167,12 +169,12 @@ export default function Terms() {
     return (
       <div style={{
         minHeight: '100vh',
-        background: 'linear-gradient(160deg, #0f3d2e 0%, #0a2820 100%)',
+        background: 'linear-gradient(160deg, #0B5E1E 0%, #0a2820 100%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center'
       }}>
-        <p style={{ color: '#d4a62a', fontWeight: 700 }}>Loading...</p>
+        <p style={{ color: '#D4AF37', fontWeight: 700 }}>Loading...</p>
       </div>
     )
   }
@@ -182,27 +184,27 @@ export default function Terms() {
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'linear-gradient(160deg, #0f3d2e 0%, #0a2820 100%)',
+      background: 'linear-gradient(160deg, #0B5E1E 0%, #0a2820 100%)',
       padding: '40px 20px',
       position: 'relative',
       overflow: 'hidden'
     }}>
       <div style={{
         position: 'absolute', top: -60, right: -60, width: 220, height: 220,
-        borderRadius: '50%', background: '#d4a62a', opacity: 0.9
+        borderRadius: '50%', background: '#D4AF37', opacity: 0.9
       }} />
       <div style={{
         position: 'absolute', bottom: -80, left: -80, width: 260, height: 260,
-        borderRadius: '50%', background: '#d4a62a', opacity: 0.15
+        borderRadius: '50%', background: '#D4AF37', opacity: 0.15
       }} />
 
       <div style={{ maxWidth: 700, margin: '0 auto', position: 'relative', zIndex: 1 }}>
-        <h2 style={{ color: '#d4a62a', textAlign: 'center', letterSpacing: 2, fontWeight: 800, marginBottom: 20 }}>
+        <h2 style={{ color: '#D4AF37', textAlign: 'center', letterSpacing: 2, fontWeight: 800, marginBottom: 20 }}>
           DUZA
         </h2>
 
-        <div className="card" style={{ borderTop: '5px solid #d4a62a' }}>
-          <p style={{ fontSize: 12, fontWeight: 700, color: '#d4a62a', letterSpacing: 1, marginBottom: 4 }}>
+        <div className="card" style={{ borderTop: '5px solid #D4AF37' }}>
+          <p style={{ fontSize: 12, fontWeight: 700, color: '#D4AF37', letterSpacing: 1, marginBottom: 4 }}>
             {role === 'vendor' ? 'VENDOR AGREEMENT' : 'CUSTOMER AGREEMENT'}
           </p>
           <h1 style={{ marginBottom: 6, color: 'var(--ink)' }}>Terms and Conditions</h1>
@@ -225,7 +227,7 @@ export default function Terms() {
               type="checkbox"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
-              style={{ accentColor: '#d4a62a', width: 18, height: 18 }}
+              style={{ accentColor: '#D4AF37', width: 18, height: 18 }}
             />
             I have read and agree to the {role === 'vendor' ? 'Vendor' : 'Customer'} Terms and Conditions
           </label>

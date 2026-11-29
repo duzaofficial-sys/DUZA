@@ -71,7 +71,7 @@ export default function Subscribe() {
 
   return (
     <div style={{ maxWidth: 420, margin: '60px auto', padding: '0 16px' }}>
-      <div className="card" style={{ borderTop: '5px solid #d4a62a' }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37' }}>
         <h1 style={{ color: 'var(--ink)', marginBottom: 6 }}>Vendor Subscription</h1>
         <p className="text-muted" style={{ marginBottom: 14 }}>
           Pay{' '}

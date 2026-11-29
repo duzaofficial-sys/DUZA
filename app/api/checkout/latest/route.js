@@ -8,13 +8,9 @@ export const dynamic = 'force-dynamic'
 export async function GET(req) {
   const user = await getUser(req)
   if (!user) return NextResponse.json({ error: 'Please log in first.' }, { status: 401 })
-  const { data } = await admin
-    .from('checkouts')
-    .select('reference, status')
-    .eq('buyer_id', user.id)
-    .neq('status', 'failed')
-    .order('id', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-  return NextResponse.json({ reference: data ? data.reference : null })
+  const wantsGroup = new URL(req.url).searchParams.get('group')
+  let query = admin.from('checkouts').select('reference, group_ref').eq('buyer_id', user.id).neq('status', 'failed')
+  if (wantsGroup) query = query.not('group_ref', 'is', null)
+  const { data } = await query.order('id', { ascending: false }).limit(1).maybeSingle()
+  return NextResponse.json({ reference: data ? (wantsGroup ? data.group_ref : data.reference) : null })
 }

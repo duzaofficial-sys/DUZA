@@ -178,6 +178,39 @@ export default function LoginPage() {
       router.push('/terms?role=' + role)
     }
   }
+  async function handleForgot(e) {
+    if (e) e.preventDefault()
+    setMessage('')
+    const cleanEmail = email.trim().toLowerCase()
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setMessage('Please enter your email address first, then click Forgot password.')
+      return
+    }
+    setBusy(true)
+    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`
+    })
+    setBusy(false)
+    if (error) {
+      setMessage(friendlyError(error.message))
+    } else {
+      setMessage('Password reset link sent! Check your email inbox (and spam folder).')
+    }
+  }
+
+  async function handleGoogle() {
+    setMessage('')
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?role=${role}`
+      }
+    })
+    if (error) {
+      setMessage(friendlyError(error.message))
+    }
+  }
+
 
   return (
     <div className="auth-page">
@@ -192,6 +225,13 @@ export default function LoginPage() {
         <div className="auth-sub">SHOP · SELL · GROW</div>
 
         <div className="auth-card">
+          <div className="auth-top">
+            {mode === 'login' ? (
+              <>New here? <a onClick={() => goMode('signup')}>Create an account</a></>
+            ) : (
+              <>Already have an account? <a onClick={() => goMode('login')}>Log in</a></>
+            )}
+          </div>
           <div className="auth-seg">
             <button type="button" className={role === 'customer' ? 'on' : ''} onClick={() => setRole('customer')}>
               <Icon name="user" /> Customer
@@ -269,21 +309,13 @@ export default function LoginPage() {
               Remember me
             </label>
             {mode === 'login' && (
-              <a onClick={() => setMessage('Password reset by email is coming soon.')}>Forgot password?</a>
+              <a onClick={handleForgot}>Forgot password?</a>
             )}
           </div>
 
           {mode === 'signup' ? (
             <>
-            <button type="button" className="auth-btn" onClick={handleSignUp}>Create Account</button>
-            <p className="text-muted" style={{ fontSize: 12, margin: '12px 0 0', textAlign: 'center', lineHeight: 1.6 }}>
-            By creating an account you agree to our{' '}
-            <a href="/legal/terms" target="_blank" rel="noopener noreferrer">Terms and Conditions</a>,{' '}
-            <a href="/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and{' '}
-            <a href="/legal/refunds-delivery" target="_blank" rel="noopener noreferrer">Refund and Delivery Policy</a>.
-            Shops also agree to the{' '}
-            <a href="/legal/vendor-terms" target="_blank" rel="noopener noreferrer">Vendor Terms</a>.
-          </p>  
+              <button type="button" className="auth-btn" onClick={handleSignUp}>Create Account</button>
               <p className="auth-hint">Next you'll read and accept the terms. Your account is created when you accept.</p>
             </>
           ) : (
@@ -294,18 +326,13 @@ export default function LoginPage() {
 
           <div className="auth-or"><span>or continue with</span></div>
 
-          <button type="button" className="auth-ghost" onClick={() => setMessage('Google sign-in is coming soon.')}>
+          <button type="button" className="auth-ghost" onClick={handleGoogle}>
             <span className="g-mark">G</span> Continue with Google
           </button>
 
           {message && <p className="auth-msg">{message}</p>}
 
           <div className="auth-links">
-            {mode === 'login' ? (
-              <p>New here? <a onClick={() => goMode('signup')}>Create an account</a></p>
-            ) : (
-              <p>Already have an account? <a onClick={() => goMode('login')}>Log in</a></p>
-            )}
             <p>
               {role === 'vendor' ? 'Shopping instead? ' : 'Are you a vendor? '}
               <a onClick={() => setRole(role === 'vendor' ? 'customer' : 'vendor')}>
@@ -313,6 +340,20 @@ export default function LoginPage() {
               </a>
             </p>
           </div>
+
+          {mode === 'signup' && (
+            <p className="auth-terms">
+              {role === 'vendor' ? 'By creating a vendor account you agree to our ' : 'By creating an account you agree to our '}
+            <a href="/legal/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+            {' · '}
+            <a href="/legal/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>  
+              <a href="/legal" target="_blank" rel="noopener noreferrer">Terms and Policies</a>
+              {role === 'vendor' && (
+                <> and <a href="/legal/vendor-terms" target="_blank" rel="noopener noreferrer">Vendor Terms</a></>
+              )}
+              .
+            </p>
+          )}
         </div>
       </div>
     </div>

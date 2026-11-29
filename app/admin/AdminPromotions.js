@@ -114,15 +114,15 @@ export default function AdminPromotions({ onChange }) {
       <p className="text-muted" style={{ marginBottom: 20 }}>Vendors pay and go live straight away. You can take one down if needed.</p>
 
       <div className="grid" style={{ marginBottom: 24 }}>
-        <div className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+        <div className="card" style={{ borderTop: '4px solid #D4AF37' }}>
           <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>{liveCount}</div>
           <div className="text-muted" style={{ fontSize: 13 }}>Live Now</div>
         </div>
-        <div className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+        <div className="card" style={{ borderTop: '4px solid #D4AF37' }}>
           <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>{expiredCount}</div>
           <div className="text-muted" style={{ fontSize: 13 }}>Expired</div>
         </div>
-        <div className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+        <div className="card" style={{ borderTop: '4px solid #D4AF37' }}>
           <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>{naira(collected)}</div>
           <div className="text-muted" style={{ fontSize: 13 }}>Promotion Fees Recorded</div>
         </div>

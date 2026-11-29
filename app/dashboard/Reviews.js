@@ -72,7 +72,7 @@ export default function Reviews({ vendorId, onReplied }) {
       <h1 style={{ color: 'var(--ink)', marginBottom: 4 }}>Reviews</h1>
       <p className="text-muted" style={{ marginBottom: 20 }}>See what customers are saying about your products.</p>
 
-      <div className="card" style={{ marginBottom: 20, borderTop: '4px solid #d4a62a', maxWidth: 320 }}>
+      <div className="card" style={{ marginBottom: 20, borderTop: '4px solid #D4AF37', maxWidth: 320 }}>
         {avgRating ? (
           <>
             <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--ink)' }}>{avgRating} / 5</div>

@@ -68,7 +68,7 @@ export default function TwoStep({ mode, onDone, onLogout }) {
 
   return (
     <div className="container" style={{ maxWidth: 460 }}>
-      <div className="card" style={{ textAlign: 'center', borderTop: '5px solid #d4a62a' }}>
+      <div className="card" style={{ textAlign: 'center', borderTop: '5px solid #D4AF37' }}>
         <div style={{ fontSize: 36 }}>🔐</div>
         <h2 style={{ color: 'var(--ink)', margin: '6px 0 10px' }}>
           {mode === 'enroll' ? 'Set up two-step login' : 'Two-step login'}

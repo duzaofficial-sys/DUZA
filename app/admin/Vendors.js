@@ -110,7 +110,7 @@ export default function Vendors({ onChange }) {
           <div
             key={v.id}
             className="card"
-            style={{ marginBottom: 14, borderLeft: v.is_approved ? '4px solid #0f3d2e' : '4px solid #d4a62a' }}
+            style={{ marginBottom: 14, borderLeft: v.is_approved ? '4px solid #0B5E1E' : '4px solid #D4AF37' }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>

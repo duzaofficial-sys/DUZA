@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { admin, getUser } from '../../../../../lib/serverTools'
 import { tokenIsTwoStep } from '../../../../../lib/settings'
+import { sendPayoutEmail } from '../../../../../lib/emailEvents'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -57,6 +58,13 @@ export async function POST(req) {
       return fail('That bank reference has already been recorded for this vendor.')
     }
     return fail(text || 'Could not record the payout.')
+  }
+    if (data && data.payout_id && !data.duplicate) {
+    try {
+      await sendPayoutEmail(data.payout_id)
+    } catch (e) {
+      console.error('PAYOUT EMAIL FAILED:', e)
+    }
   }
   return NextResponse.json(data)
 }

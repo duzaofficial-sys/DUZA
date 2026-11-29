@@ -7,6 +7,7 @@ import OrderMessage from '../OrderMessage'
 import ReportProblem from './ReportProblem'
 import ReviewOrder from './ReviewOrder'
 import DeliveryTracker from '../DeliveryTracker'
+import BuyAgain from './BuyAgain'
 // import OrderItemsPanel from './OrderItemsPanel'
 const steps = ['pending', 'confirmed', 'processing', 'ready_for_delivery', 'completed']
 
@@ -31,11 +32,11 @@ function Tracker({ status, method }) {
               height: 6,
               borderRadius: 3,
               marginBottom: 6,
-              background: done ? '#0f3d2e' : now ? '#d4a62a' : '#e2e8f0'
+              background: done ? '#0B5E1E' : now ? '#D4AF37' : '#e2e8f0'
             }} />
             <span style={{
               fontSize: 11,
-              color: now ? '#b45309' : done ? '#0f3d2e' : 'var(--text-muted)',
+              color: now ? '#b45309' : done ? '#0B5E1E' : 'var(--text-muted)',
               fontWeight: now ? 700 : 400
             }}>
               {stepLabel(s, method)}
@@ -234,7 +235,8 @@ export default function MyOrders({ userId, onChange }) {
               </p>
             )}
             {!closed && <Tracker status={order.status} method={order.delivery_method} />}
-            <DeliveryTracker orderId={order.id} role="buyer" />    
+            <DeliveryTracker orderId={order.id} role="buyer" />  
+            <BuyAgain order={order} />            
             <div style={{ marginTop: 14 }}>
               <OrderMessage vendorId={order.vendor_id} buyerId={userId} orderId={order.id} from="buyer" />
             </div> 

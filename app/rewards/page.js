@@ -114,12 +114,12 @@ export default function Rewards() {
       <p className="text-muted" style={{ marginBottom: 20 }}>Invite friends to DUZA and earn.</p>
 
       {!rules.enabled && (
-        <div className="card" style={{ marginBottom: 16, borderLeft: '4px solid #d4a62a' }}>
+        <div className="card" style={{ marginBottom: 16, borderLeft: '4px solid #D4AF37' }}>
           Referral rewards open soon. You can already copy your link below.
         </div>
       )}
 
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', marginBottom: 20 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', marginBottom: 20 }}>
         <div className="text-muted" style={{ fontSize: 13 }}>Your DUZA credit</div>
         <div style={{ fontSize: 30, fontWeight: 800, color: 'var(--ink)' }}>{money(balance)}</div>
         <p className="text-muted" style={{ fontSize: 13, margin: '6px 0 0' }}>
@@ -152,7 +152,7 @@ export default function Rewards() {
       </div>
 
       {vendor && (
-        <div className="card" style={{ marginBottom: 20, borderTop: '5px solid #0f3d2e' }}>
+        <div className="card" style={{ marginBottom: 20, borderTop: '5px solid #0B5E1E' }}>
           <h3 style={{ color: 'var(--ink)', marginBottom: 6 }}>🏪 Shop reward: {rules.percent}% off your subscription</h3>
           <p className="text-muted" style={{ fontSize: 14, marginBottom: 12 }}>
             Every month you bring {rules.target} new customers, you earn one subscription payment at {rules.percent}% off. You can earn this for up to {rules.maxMonths} months. Each customer must sign up through your shop link and have their first order of {money(rules.min)} or more completed.
@@ -174,7 +174,7 @@ export default function Rewards() {
             This month: <strong>{monthCount} / {rules.target}</strong> customers
           </div>
           <div style={{ height: 10, background: 'var(--tint)', borderRadius: 999, overflow: 'hidden' }}>
-            <div style={{ width: progress + '%', height: '100%', background: '#d4a62a' }} />
+            <div style={{ width: progress + '%', height: '100%', background: '#D4AF37' }} />
           </div>
           {reward && reward.discount_months_left > 0 && (
             <p style={{ fontSize: 14, margin: '12px 0 0', color: 'var(--success)' }}>

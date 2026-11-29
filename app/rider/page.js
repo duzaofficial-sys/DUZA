@@ -128,7 +128,7 @@ export default function RiderPage() {
   function card(d) {
     const draft = drafts[d.id] || {}
     return (
-      <div key={d.id} className="card" style={{ marginBottom: 14, borderLeft: d.status === 'ready_for_pickup' ? '4px solid #0f3d2e' : '4px solid #d4a62a' }}>
+      <div key={d.id} className="card" style={{ marginBottom: 14, borderLeft: d.status === 'ready_for_pickup' ? '4px solid #0B5E1E' : '4px solid #D4AF37' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <strong style={{ color: 'var(--ink)', fontSize: 16 }}>Order #{d.order_id}</strong>
           <span className={d.status === 'ready_for_pickup' ? 'badge badge-green' : 'badge badge-orange'}>{labels[d.status] || d.status}</span>
@@ -221,7 +221,7 @@ export default function RiderPage() {
     <div className="container" style={{ maxWidth: 640, paddingTop: 20 }}>
       <div style={{ position: 'fixed', top: 12, right: 12, zIndex: 9999, display: 'flex', flexDirection: 'column', gap: 8 }}>
         {toasts.map((t) => (
-          <div key={t.id} style={{ background: '#0f3d2e', color: '#fff', padding: '12px 16px', borderRadius: 10, maxWidth: 300, fontSize: 14, boxShadow: '0 4px 14px rgba(0,0,0,0.25)' }}>
+          <div key={t.id} style={{ background: '#0B5E1E', color: '#fff', padding: '12px 16px', borderRadius: 10, maxWidth: 300, fontSize: 14, boxShadow: '0 4px 14px rgba(0,0,0,0.25)' }}>
             {t.text}
           </div>
         ))}
@@ -229,7 +229,7 @@ export default function RiderPage() {
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
         <div>
-          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: '#d4a62a', letterSpacing: 1 }}>DUZA RIDER</p>
+          <p style={{ margin: 0, fontSize: 12, fontWeight: 700, color: '#D4AF37', letterSpacing: 1 }}>DUZA RIDER</p>
           <h1 style={{ color: 'var(--ink)', margin: '2px 0 0', fontSize: 24 }}>Hello, {rider.full_name.split(' ')[0]}</h1>
         </div>
         <button

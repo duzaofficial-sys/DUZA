@@ -112,7 +112,7 @@ export default function Inbox() {
                   maxWidth: '80%',
                   padding: '10px 14px',
                   borderRadius: 12,
-                  background: fromUser ? 'var(--tint)' : '#0f3d2e',
+                  background: fromUser ? 'var(--tint)' : '#0B5E1E',
                   color: fromUser ? 'var(--text)' : 'white'
                 }}>
                   {fromUser && m.subject && <div style={{ fontSize: 11, color: '#b45309', fontWeight: 700, marginBottom: 2 }}>{m.subject}</div>}
@@ -147,7 +147,7 @@ export default function Inbox() {
           key={t.userId}
           className="card"
           onClick={() => openThread(t)}
-          style={{ marginBottom: 10, cursor: 'pointer', borderLeft: t.unread > 0 ? '4px solid #d4a62a' : '4px solid transparent' }}
+          style={{ marginBottom: 10, cursor: 'pointer', borderLeft: t.unread > 0 ? '4px solid #D4AF37' : '4px solid transparent' }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
             <div>

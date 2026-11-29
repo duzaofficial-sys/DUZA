@@ -78,7 +78,7 @@ export default function PlatformSettings() {
         Prices and fees. Changes apply to new payments only. Payments already made keep their amounts.
       </p>
 
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', maxWidth: 480 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', maxWidth: 480 }}>
         {FIELDS.map((f) => (
           <div key={f.key} style={{ marginBottom: 14 }}>
             <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>{f.label}</label>

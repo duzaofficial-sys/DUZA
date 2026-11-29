@@ -61,7 +61,7 @@ export default function Promotions({ vendorId }) {
       <h1 style={{ color: 'var(--ink)', marginBottom: 4 }}>Promotions</h1>
       <p className="text-muted" style={{ marginBottom: 20 }}>Feature a product on the Shop homepage for ₦{feePerWeek} per week.</p>
 
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', marginBottom: 24, maxWidth: 480 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', marginBottom: 24, maxWidth: 480 }}>
         <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>⭐ Promote a Product</h3>
 
         <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>Product</label>

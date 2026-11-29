@@ -115,7 +115,7 @@ export default function DeliveryRequests({ userId, onChange }) {
             const onArrival = false
             const total = Number(r.subtotal) + feeNow(r) + (onArrival ? 0 : quoted)
             return (
-              <div key={r.id} className="card" style={{ marginBottom: 14, borderLeft: r.status === 'quoted' ? '4px solid #0f3d2e' : '4px solid #d4a62a' }}>
+              <div key={r.id} className="card" style={{ marginBottom: 14, borderLeft: r.status === 'quoted' ? '4px solid #0B5E1E' : '4px solid #D4AF37' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
                   <div>
                     <strong style={{ color: 'var(--ink)' }}>{shopNames[r.vendor_id] || 'Shop #' + r.vendor_id}</strong>

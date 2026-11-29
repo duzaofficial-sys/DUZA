@@ -71,7 +71,7 @@ export default function StoreDesign() {
     borderRadius: 999,
     fontSize: 13,
     fontWeight: 600,
-    border: on ? '2px solid #d4a62a' : '2px solid var(--border)',
+    border: on ? '2px solid #D4AF37' : '2px solid var(--border)',
     background: on ? 'var(--gold-tint)' : 'white',
     color: 'var(--ink)'
   })
@@ -102,7 +102,7 @@ export default function StoreDesign() {
                     height: 44,
                     borderRadius: '50%',
                     cursor: 'pointer',
-                    border: on ? '3px solid #d4a62a' : '3px solid white',
+                    border: on ? '3px solid #D4AF37' : '3px solid white',
                     boxShadow: '0 0 0 1px #cbd5d0',
                     background: 'linear-gradient(135deg, ' + p.primary + ' 50%, ' + p.accent + ' 50%)'
                   }}

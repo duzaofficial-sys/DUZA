@@ -14,7 +14,8 @@ const navItems = [
   { key: 'payouts', label: 'Payouts', icon: '🎁' },
   { key: 'reviews', label: 'Reviews', icon: '📝' },
   { key: 'logistics', label: 'Logistics', icon: '🛵' },
-  { key: 'refunds', label: 'Refunds', icon: '↩️' }  
+  { key: 'refunds', label: 'Refunds', icon: '↩️' },
+  { key: 'push', label: 'Send alert', icon: '🔔' }    
 ]
 
 export default function AdminLayout({ active, setActive, onLogout, badges: baseBadges = {}, children }) {
@@ -45,7 +46,7 @@ export default function AdminLayout({ active, setActive, onLogout, badges: baseB
   return (
     <div className="acct-wrap">
       <div className="acct-sidebar">
-        <div className="acct-title" style={{ padding: '0 20px 20px', fontWeight: 800, fontSize: 18, color: '#d4a62a' }}>
+        <div className="acct-title" style={{ padding: '0 20px 20px', fontWeight: 800, fontSize: 18, color: '#D4AF37' }}>
           Admin Panel
         </div>
 

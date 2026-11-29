@@ -81,7 +81,7 @@ export default function AdminRefunds({ onChange }) {
         const it = items[r.order_item_id]
         const open = ['requested', 'failed', 'approved'].includes(r.status)
         return (
-          <div key={r.id} className="card" style={{ marginBottom: 12, borderLeft: open ? '4px solid #d4a62a' : undefined }}>
+          <div key={r.id} className="card" style={{ marginBottom: 12, borderLeft: open ? '4px solid #D4AF37' : undefined }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
               <strong style={{ color: 'var(--ink)' }}>
                 {it && it.products ? it.products.name : 'Product'}{it && it.variant_label ? ' (' + it.variant_label + ')' : ''} × {it ? it.quantity : ''}

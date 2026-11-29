@@ -182,7 +182,7 @@ export default function VendorPayouts({ onChange }) {
 
       <div className="grid" style={{ marginBottom: 22 }}>
         {cards.map((c) => (
-          <div key={c.label} className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+          <div key={c.label} className="card" style={{ borderTop: '4px solid #D4AF37' }}>
             <div style={{ fontSize: 22, fontWeight: 800, color: c.color || 'var(--ink)' }}>{money(c.value)}</div>
             <div className="text-muted" style={{ fontSize: 13 }}>{c.label}</div>
           </div>
@@ -200,7 +200,7 @@ export default function VendorPayouts({ onChange }) {
         const msg = messages[id]
         const d = details[id]
         return (
-          <div key={id} className="card" style={{ marginBottom: 16, borderLeft: net > 0 ? '4px solid #0f3d2e' : '4px solid #d4a62a' }}>
+          <div key={id} className="card" style={{ marginBottom: 16, borderLeft: net > 0 ? '4px solid #0B5E1E' : '4px solid #D4AF37' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
               <div>
                 <strong style={{ color: 'var(--ink)', fontSize: 17 }}>{row.vendor_name}</strong>

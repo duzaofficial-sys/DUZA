@@ -1,6 +1,6 @@
 import { company } from './company'
 
-export const LEGAL_UPDATED = '11 November 2026'
+export const LEGAL_UPDATED = '24 November 2026'
 export const LEGAL_VERSION = '2026-11'
 
 const who = company.legalName ? company.legalName + ' (DUZA)' : 'DUZA'
@@ -285,13 +285,14 @@ export const docs = {
       {
         title: 'What we collect',
         bullets: [
-          'Account details: your email address and password (stored securely).',
+          'Account details: your email address and password (stored securely). If you sign in with Google, we receive your name and email address from Google, and never your Google password.',,
           'Profile details: your name, phone number, delivery address and chosen location (for example, your university).',
           'Shop details, for vendors: shop name, logo, description, phone, WhatsApp and social links, address, and bank account details for payouts.',
           'Orders and payments: what you ordered, amounts, payment references and refund records. Not your full card details.',
           'Deliveries: pickup and delivery addresses, phone numbers, delivery times, rider details, and delivery code attempts.',
           'Messages, reports, reviews and photos that you send or upload.',
-          'Technical information: pages you use and device and browser details, so we can keep DUZA working and secure.'
+          'Technical information: pages you use and device and browser details, so we can keep DUZA working and secure.',
+          'Phone alerts, if you turn them on: a device address (a code your phone or browser gives us), so we can send you notifications such as order updates and new arrivals. You can turn this off at any time in your phone or browser settings for DUZA.', 
         ]
       },
       {
@@ -301,7 +302,8 @@ export const docs = {
           'To keep DUZA safe: preventing fraud, fake orders and abuse, and solving disputes (our legitimate interest).',
           'To contact you about your orders, with notifications inside the app and sometimes by email or phone.',
           'To meet legal, tax and accounting duties.',
-          'To improve DUZA and, where you agree, to tell you about offers.'
+          'To improve DUZA and, where you agree, to tell you about offers.',
+          'To send you the alerts and emails you ask for, such as order updates, delivery news and new arrivals.',     
         ]
       },
       {
@@ -311,7 +313,9 @@ export const docs = {
           'Riders and logistics partners: pickup and delivery addresses, names and phone numbers, only for deliveries they are assigned, and only while the delivery is in progress. They cannot see your delivery code.',
           'Our payment partner (currently Monnify): to take payments and send refunds.',
           'Service providers that host and run DUZA, such as our database and website hosts.',
-          'Authorities, when the law requires it or to protect people from harm.'
+          'Authorities, when the law requires it or to protect people from harm.',
+          "The notification services of your phone or browser (for example Apple, Google, Microsoft or Mozilla), which carry our alerts to your device.",
+          'Our email service, which sends you messages about your account and orders.'          
         ],
         paragraphs: ['We do not sell your personal information.']
       },

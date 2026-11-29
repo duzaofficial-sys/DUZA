@@ -5,8 +5,8 @@ export default function OlufunkeAvatar({ size = 56 }) {
       {/* long hair behind */}
       <path d="M22 52 C18 24 34 8 50 8 C66 8 82 24 78 52 C80 70 84 84 86 97 L14 97 C16 84 20 70 22 52 Z" fill="#120d0b" />
       {/* dress */}
-      <path d="M18 100 C18 80 33 72 50 72 C67 72 82 80 82 100 Z" fill="#0f3d2e" />
-      <path d="M37 74 Q50 86 63 74" stroke="#d4a62a" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      <path d="M18 100 C18 80 33 72 50 72 C67 72 82 80 82 100 Z" fill="#0B5E1E" />
+      <path d="M37 74 Q50 86 63 74" stroke="#D4AF37" strokeWidth="2.6" fill="none" strokeLinecap="round" />
       {/* neck and necklace */}
       <rect x="43" y="57" width="14" height="19" rx="6" fill="#52301f" />
       <path d="M41.5 76 Q50 82 58.5 76" stroke="#e6c35a" strokeWidth="1.2" fill="none" strokeLinecap="round" />
@@ -40,8 +40,8 @@ export default function OlufunkeAvatar({ size = 56 }) {
       <path d="M26 66 C25 76 26 86 28 92" stroke="#4a3a33" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity="0.6" />
       <path d="M74 66 C75 76 74 86 72 92" stroke="#4a3a33" strokeWidth="1.6" fill="none" strokeLinecap="round" opacity="0.6" />
       {/* earrings */}
-      <circle cx="31.5" cy="53" r="2.3" fill="#d4a62a" />
-      <circle cx="68.5" cy="53" r="2.3" fill="#d4a62a" />
+      <circle cx="31.5" cy="53" r="2.3" fill="#D4AF37" />
+      <circle cx="68.5" cy="53" r="2.3" fill="#D4AF37" />
       <circle cx="31.5" cy="57" r="1.4" fill="#e6c35a" />
       <circle cx="68.5" cy="57" r="1.4" fill="#e6c35a" />
     </svg>

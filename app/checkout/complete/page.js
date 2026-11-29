@@ -7,18 +7,18 @@ function money(value) {
 }
 
 const PIECES = [
-  { dx: -118, dy: -96, c: '#d4a62a', w: 12, h: 12, r: '50%', rot: '0deg', d: '0.05s' },
+  { dx: -118, dy: -96, c: '#D4AF37', w: 12, h: 12, r: '50%', rot: '0deg', d: '0.05s' },
   { dx: 104, dy: -110, c: '#e8604c', w: 9, h: 9, r: '50%', rot: '0deg', d: '0.1s' },
-  { dx: 140, dy: -30, c: '#d4a62a', w: 26, h: 5, r: '3px', rot: '40deg', d: '0.15s' },
+  { dx: 140, dy: -30, c: '#D4AF37', w: 26, h: 5, r: '3px', rot: '40deg', d: '0.15s' },
   { dx: -140, dy: 10, c: '#4f7be8', w: 22, h: 5, r: '3px', rot: '-35deg', d: '0.12s' },
   { dx: -96, dy: 92, c: '#35b36a', w: 10, h: 10, r: '50%', rot: '0deg', d: '0.2s' },
   { dx: 116, dy: 80, c: '#4f7be8', w: 11, h: 11, r: '50%', rot: '0deg', d: '0.18s' },
   { dx: 36, dy: 112, c: '#e8604c', w: 20, h: 5, r: '3px', rot: '25deg', d: '0.22s' },
   { dx: -52, dy: -128, c: '#35b36a', w: 8, h: 8, r: '50%', rot: '0deg', d: '0.08s' },
-  { dx: 70, dy: -134, c: '#d4a62a', w: 7, h: 7, r: '50%', rot: '0deg', d: '0.14s' },
+  { dx: 70, dy: -134, c: '#D4AF37', w: 7, h: 7, r: '50%', rot: '0deg', d: '0.14s' },
   { dx: -150, dy: -52, c: '#e8604c', w: 6, h: 6, r: '50%', rot: '0deg', d: '0.25s' },
   { dx: 152, dy: 38, c: '#35b36a', w: 7, h: 7, r: '50%', rot: '0deg', d: '0.3s' },
-  { dx: -22, dy: 126, c: '#d4a62a', w: 9, h: 9, r: '50%', rot: '0deg', d: '0.28s' }
+  { dx: -22, dy: 126, c: '#D4AF37', w: 9, h: 9, r: '50%', rot: '0deg', d: '0.28s' }
 ]
 
 export default function CheckoutComplete() {
@@ -136,7 +136,7 @@ export default function CheckoutComplete() {
         .oc-wrap { max-width: 460px; margin: 0 auto; padding: 36px 20px 60px; text-align: center; }
         .oc-hero { position: relative; height: 270px; display: flex; align-items: center; justify-content: center; }
         .oc-badge { position: relative; z-index: 2; animation: oc-pop 0.65s cubic-bezier(0.2, 1.4, 0.4, 1) both; filter: drop-shadow(0 10px 24px rgba(15, 107, 58, 0.35)); }
-        .oc-halo { position: absolute; width: 170px; height: 170px; border-radius: 50%; border: 2px solid #d4a62a; opacity: 0; animation: oc-halo 1.6s ease-out 0.5s infinite; }
+        .oc-halo { position: absolute; width: 170px; height: 170px; border-radius: 50%; border: 2px solid #D4AF37; opacity: 0; animation: oc-halo 1.6s ease-out 0.5s infinite; }
         .oc-check { stroke-dasharray: 70; stroke-dashoffset: 70; animation: oc-draw 0.5s ease 0.45s forwards; }
         .oc-piece { position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h); background: var(--c); border-radius: var(--r); opacity: 0;
           animation: oc-burst 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d) forwards, oc-float 2.6s ease-in-out calc(var(--d) + 0.95s) infinite alternate; }

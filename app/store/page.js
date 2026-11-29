@@ -26,13 +26,13 @@ const banners = [
 ]
 const slotA = banners.filter((_, i) => i % 2 === 0)
 const slotB = banners.filter((_, i) => i % 2 === 1)
-const SLOT_HEIGHT = 200
+const SLOT_HEIGHT = 150
 
 function money(value) {
   return '₦' + Number(value).toLocaleString()
 }
 
-function ProductImage({ product, height = 150 }) {
+function ProductImage({ product, height = 118 }) {
   const images = product.images ? product.images.split(',').filter(Boolean) : []
   const first = images[0]
   return (
@@ -52,7 +52,7 @@ function ProductImage({ product, height = 150 }) {
 
 function Heart({ liked }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill={liked ? '#e0475b' : 'none'} stroke={liked ? '#e0475b' : '#0f3d2e'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill={liked ? '#e0475b' : 'none'} stroke={liked ? '#e0475b' : '#0B5E1E'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
     </svg>
   )
@@ -92,7 +92,7 @@ function ProductCard({ p, onAdd, liked, onLike }) {
       <p style={{ fontSize: 13, margin: '0 0 6px' }}>
         {p.rating ? (
           <>
-            <span style={{ color: '#d4a62a' }}>★</span> {p.rating.toFixed(1)}{' '}
+            <span style={{ color: '#D4AF37' }}>★</span> {p.rating.toFixed(1)}{' '}
             <span className="text-muted">({p.reviewCount})</span>
           </>
         ) : (
@@ -101,7 +101,7 @@ function ProductCard({ p, onAdd, liked, onLike }) {
       </p>
 
       <p style={{ margin: '0 0 12px' }}>
-        <strong style={{ fontSize: 18, color: 'var(--primary)' }}>{money(p.effectivePrice)}</strong>
+        <strong style={{ fontSize: 18, color: 'var(--price)' }}>{money(p.effectivePrice)}</strong>
         {p.percentOff > 0 && (
           <span style={{ textDecoration: 'line-through', color: 'var(--text-muted)', fontSize: 13, marginLeft: 8 }}>
             {money(p.price)}
@@ -236,7 +236,7 @@ function BannerSlot({ items, onShop, delay = 0 }) {
           <span
             key={b.title}
             onClick={() => setIndex(i)}
-            style={{ width: 6, height: 6, borderRadius: '50%', cursor: 'pointer', background: i === index ? '#d4a62a' : '#cbd5d0' }}
+            style={{ width: 6, height: 6, borderRadius: '50%', cursor: 'pointer', background: i === index ? '#D4AF37' : '#cbd5d0' }}
           />
         ))}
       </div>
@@ -504,7 +504,7 @@ export default function Store() {
   if (opensAt) {
     return (
       <div className="container" style={{ maxWidth: 560, paddingTop: 60 }}>
-        <div className="card" style={{ textAlign: 'center', borderTop: '5px solid #d4a62a', padding: 30 }}>
+        <div className="card" style={{ textAlign: 'center', borderTop: '5px solid #D4AF37', padding: 30 }}>
           <div style={{ fontSize: 44 }}>🛍️</div>
           <h1 style={{ color: 'var(--ink)', marginBottom: 8 }}>DUZA opens soon</h1>
           <p className="text-muted" style={{ marginBottom: 6 }}>
@@ -534,7 +534,7 @@ export default function Store() {
         )}
         {/* Sponsored */}
         {!isSearching && sponsored.length > 0 && (
-          <div style={{ marginBottom: 36 }}>
+          <div style={{ marginBottom: 22 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <h3 style={{ color: 'var(--ink)', margin: 0 }}>⭐ Sponsored</h3>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -550,7 +550,7 @@ export default function Store() {
                   aria-label="Scroll right"
                   className="btn btn-secondary"
                   style={{ padding: '6px 12px' }}
-                  onClick={() => sponsorRef.current?.scrollBy({ left: 264, behavior: 'smooth' })}
+                  onClick={() => sponsorRef.current?.scrollBy({ left: 206, behavior: 'smooth' })}
                 >
                   ›
                 </button>
@@ -562,10 +562,10 @@ export default function Store() {
               onMouseEnter={() => setSponsorPaused(true)}
               onMouseLeave={() => setSponsorPaused(false)}
               onTouchStart={() => setSponsorPaused(true)}
-              style={{ display: 'flex', gap: 16, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 8 }}
+              style={{ display: 'flex', gap: 12, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 6 }}
             >
               {sponsored.map((p) => (
-                <div key={p.id} style={{ flex: '0 0 248px', scrollSnapAlign: 'start' }}>
+                <div key={p.id} style={{ flex: '0 0 190px', scrollSnapAlign: 'start' }}>
                   <ProductCard p={p} onAdd={addToCart} liked={wishIds.includes(p.id)} onLike={toggleWish} />
                 </div>
               ))}
@@ -679,12 +679,12 @@ export default function Store() {
       </div>
 
       {/* Footer */}
-      <footer style={{ background: '#082a20', color: 'white', padding: '14px 0' }}>
+      {/* <footer style={{ background: '#082a20', color: 'white', padding: '14px 0' }}>
         <div className="container" style={{ padding: '0 clamp(16px, 4vw, 64px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
             <span
   style={{
-    color: '#d4a62a',
+    color: '#D4AF37',
     fontWeight: 800,
     fontSize: 18,
     letterSpacing: '0.1cm',
@@ -711,7 +711,7 @@ export default function Store() {
                 Akanbid7 LABS.
           </span>
         </div>
-      </footer>
+      </footer> */}
 
       {toast && (
         <div className="toast-top">

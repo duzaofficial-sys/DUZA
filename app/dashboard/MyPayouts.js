@@ -41,7 +41,7 @@ export default function MyPayouts() {
 
       <div className="grid" style={{ marginBottom: 22 }}>
         {cards.map(([label, value, color]) => (
-          <div key={label} className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+          <div key={label} className="card" style={{ borderTop: '4px solid #D4AF37' }}>
             <div style={{ fontSize: 22, fontWeight: 800, color: color || 'var(--ink)' }}>{money(value)}</div>
             <div className="text-muted" style={{ fontSize: 13 }}>{label}</div>
           </div>

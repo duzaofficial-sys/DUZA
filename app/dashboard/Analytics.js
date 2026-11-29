@@ -108,19 +108,19 @@ export default function Analytics({ vendorId }) {
       {!loading && (
         <>
           <div className="grid" style={{ marginBottom: 24 }}>
-            <div className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+            <div className="card" style={{ borderTop: '4px solid #D4AF37' }}>
               <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>₦{revenue.toLocaleString()}</div>
               <div className="text-muted" style={{ fontSize: 13 }}>Revenue</div>
             </div>
-            <div className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+            <div className="card" style={{ borderTop: '4px solid #D4AF37' }}>
               <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>{totalOrders}</div>
               <div className="text-muted" style={{ fontSize: 13 }}>Orders</div>
             </div>
-            <div className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+            <div className="card" style={{ borderTop: '4px solid #D4AF37' }}>
               <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>{productsSold}</div>
               <div className="text-muted" style={{ fontSize: 13 }}>Products Sold</div>
             </div>
-            <div className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+            <div className="card" style={{ borderTop: '4px solid #D4AF37' }}>
               <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>₦{avgOrderValue.toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
               <div className="text-muted" style={{ fontSize: 13 }}>Average Order Value</div>
             </div>
@@ -138,7 +138,7 @@ export default function Analytics({ vendorId }) {
                 <div style={{ background: 'var(--tint)', borderRadius: 6, height: 10 }}>
                   <div style={{
                     width: `${(qty / maxSold) * 100}%`,
-                    background: '#d4a62a',
+                    background: '#D4AF37',
                     height: 10,
                     borderRadius: 6
                   }} />

@@ -160,7 +160,7 @@ async function loadUnreadNotifications(vId) {
           className="card"
           style={{
             marginBottom: 16,
-            borderLeft: '4px solid ' + (daysLeft <= 0 ? '#b91c1c' : '#d4a62a'),
+            borderLeft: '4px solid ' + (daysLeft <= 0 ? '#b91c1c' : '#D4AF37'),
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -191,7 +191,7 @@ async function loadUnreadNotifications(vId) {
 
           <div className="grid">
             {statCards.map((card) => (
-              <div key={card.label} className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+              <div key={card.label} className="card" style={{ borderTop: '4px solid #D4AF37' }}>
                 <div style={{ fontSize: 26, marginBottom: 6 }}>{card.icon}</div>
                 <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>{card.value}</div>
                 <div className="text-muted" style={{ fontSize: 13 }}>{card.label}</div>

@@ -382,7 +382,7 @@ export default function Products({ vendorId }) {
       )}
 
       {showForm && (
-        <div className="card" style={{ borderTop: '5px solid #d4a62a', maxWidth: 600 }}>
+        <div className="card" style={{ borderTop: '5px solid #D4AF37', maxWidth: 600 }}>
           <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>{form.id ? 'Edit Product' : 'Add Product'}</h3>
 
           <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>Product Name</label>
@@ -522,7 +522,7 @@ export default function Products({ vendorId }) {
           {form.imagePreviews.length > 0 && (
             <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
               {form.imagePreviews.map((url) => (
-                <img key={url} src={url} style={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 8, border: '2px solid #d4a62a' }} />
+                <img key={url} src={url} style={{ width: 60, height: 60, objectFit: 'cover', borderRadius: 8, border: '2px solid #D4AF37' }} />
               ))}
             </div>
           )}

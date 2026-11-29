@@ -82,7 +82,7 @@ export default function AdminReviews({ onChange }) {
       {!loading && visible.length === 0 && <p className="text-muted">No reviews to show here.</p>}
 
       {visible.map((r) => (
-        <div key={r.id} className="card" style={{ marginBottom: 12, borderLeft: r.flagged ? '4px solid #d4a62a' : undefined }}>
+        <div key={r.id} className="card" style={{ marginBottom: 12, borderLeft: r.flagged ? '4px solid #D4AF37' : undefined }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
             <div>
               <strong style={{ color: '#b45309', fontSize: 18 }}>

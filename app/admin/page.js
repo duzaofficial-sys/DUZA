@@ -41,6 +41,8 @@ import LogisticsPayouts, { MoneyOverview } from './LogisticsPayouts'
 
 import AdminRefunds from './AdminRefunds'
 
+import PushBroadcast from './PushBroadcast'
+
 function naira(value) {
 
   return '₦' + Math.round(Number(value) || 0).toLocaleString()
@@ -517,7 +519,7 @@ export default function Admin() {
 
             }}
 
-            style={{ background: '#0f3d2e', color: '#fff', padding: '12px 16px', borderRadius: 10, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', cursor: 'pointer', fontSize: 14, maxWidth: 300 }}
+            style={{ background: '#0B5E1E', color: '#fff', padding: '12px 16px', borderRadius: 10, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', cursor: 'pointer', fontSize: 14, maxWidth: 300 }}
 
           >
 
@@ -541,7 +543,7 @@ export default function Admin() {
 
           {stats.pendingVendors > 0 && (
 
-            <div className="card" style={{ marginBottom: 20, borderLeft: '4px solid #d4a62a', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+            <div className="card" style={{ marginBottom: 20, borderLeft: '4px solid #D4AF37', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
 
               <div>
 
@@ -575,7 +577,7 @@ export default function Admin() {
 
             {shopCards.map((card) => (
 
-              <div key={card.label} className="card" onClick={() => setActive(cardTargets[card.label])} style={{ borderTop: '4px solid #d4a62a', cursor: 'pointer' }}>
+              <div key={card.label} className="card" onClick={() => setActive(cardTargets[card.label])} style={{ borderTop: '4px solid #D4AF37', cursor: 'pointer' }}>
 
                 <div style={{ fontSize: 26, marginBottom: 6 }}>{card.icon}</div>
 
@@ -595,7 +597,7 @@ export default function Admin() {
 
             {moneyCards.map((card) => (
 
-              <div key={card.label} className="card" onClick={() => setActive(cardTargets[card.label])} style={{ borderTop: '4px solid #d4a62a', cursor: 'pointer' }}>
+              <div key={card.label} className="card" onClick={() => setActive(cardTargets[card.label])} style={{ borderTop: '4px solid #D4AF37', cursor: 'pointer' }}>
 
                 <div style={{ fontSize: 26, marginBottom: 6 }}>{card.icon}</div>
 
@@ -666,6 +668,8 @@ export default function Admin() {
       {active === 'logistics' && <Logistics onChange={loadStats} />}
 
       {active === 'refunds' && <AdminRefunds onChange={loadStats} />}
+
+      {active === 'push' && <PushBroadcast />}
 
           </AdminLayout>
 

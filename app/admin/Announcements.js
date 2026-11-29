@@ -70,7 +70,7 @@ export default function Announcements() {
       <h1 style={{ color: 'var(--ink)', marginBottom: 4 }}>Announcements</h1>
       <p className="text-muted" style={{ marginBottom: 20 }}>Send a message to your vendors. It shows up in their Notifications.</p>
 
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', maxWidth: 560, marginBottom: 24 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', maxWidth: 560, marginBottom: 24 }}>
         <p className="section-label">NEW ANNOUNCEMENT</p>
         <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>📣 Write your message</h3>
 

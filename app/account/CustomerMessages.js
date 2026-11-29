@@ -157,8 +157,8 @@ export default function CustomerMessages({ userId, onRead }) {
                       }}
                     >
                       <div style={{
-                        background: m.sender === 'buyer' ? '#0f3d2e' : 'var(--tint)',
-                        color: m.sender === 'buyer' ? 'white' : '#0f3d2e',
+                        background: m.sender === 'buyer' ? '#0B5E1E' : 'var(--tint)',
+                        color: m.sender === 'buyer' ? 'white' : '#0B5E1E',
                         padding: '8px 12px',
                         borderRadius: 10,
                         maxWidth: '75%',

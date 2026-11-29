@@ -167,7 +167,7 @@ useEffect(() => {
           <p className="text-muted" style={{ marginBottom: 24 }}>Here's what's happening with your orders.</p>
 
           {profileIncomplete && (
-            <div className="card" style={{ marginBottom: 20, borderLeft: '4px solid #d4a62a', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+            <div className="card" style={{ marginBottom: 20, borderLeft: '4px solid #D4AF37', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
               <div>
                 <strong style={{ color: 'var(--ink)' }}>Finish your profile</strong>
                 <p className="text-muted" style={{ fontSize: 14, margin: '4px 0 0' }}>
@@ -182,7 +182,7 @@ useEffect(() => {
 
           <div className="grid">
             {statCards.map((card) => (
-              <div key={card.label} className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+              <div key={card.label} className="card" style={{ borderTop: '4px solid #D4AF37' }}>
                 <div style={{ fontSize: 26, marginBottom: 6 }}>{card.icon}</div>
                 <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)' }}>{card.value}</div>
                 <div className="text-muted" style={{ fontSize: 13 }}>{card.label}</div>

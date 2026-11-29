@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { supabase } from '../lib/supabaseClient'
-import { getSetupStatus, TOUR_VERSION } from './setupStatus'
+import { getSetupStatus, BECOME_VENDOR_PATH, seenLocal } from './setupStatus'
 
 // Pages that need a finished profile. The dashboard, account, login and support pages are never blocked.
 const GATED = ['/store', '/cart', '/product', '/shop', '/wishlist', '/rewards']
@@ -25,6 +25,8 @@ export default function SetupGate() {
   const router = useRouter()
   const [status, setStatus] = useState(null)
   const [wide, setWide] = useState(false)
+  const statusRef = useRef(null)
+  statusRef.current = status
   const autoOpened = useRef(false)
 
   async function refresh() {
@@ -57,22 +59,34 @@ export default function SetupGate() {
     return () => clearInterval(timer)
   }, [status && status.complete, status && status.role])
 
-  // Block the shop until the profile is finished
+  // Someone who accepted the vendor terms but has no shop yet sees "Become a vendor" first
+  useEffect(() => {
+    if (!status || status.role !== 'customer' || !status.vendorTermsAccepted) return
+    if (pathname !== '/store') return
+    try {
+      if (sessionStorage.getItem('duzaVendorNudged') === '1') return
+      sessionStorage.setItem('duzaVendorNudged', '1')
+    } catch (e) {}
+    router.replace(BECOME_VENDOR_PATH)
+  }, [status, pathname])
+
+  // Block the shop until the profile is finished. A new vendor is always sent to the dashboard first.
   useEffect(() => {
     if (!status || status.complete || status.role === 'other') return
-    let seen = status.tourSeen
-    try {
-      seen = seen || localStorage.getItem('duzaTour_' + TOUR_VERSION + '_welcome_' + status.uid) === '1'
-    } catch (e) {}
-    if (!seen) return
+    if (status.role === 'customer') {
+      const seen = status.tourSeen || seenLocal('welcome', status.uid)
+      if (!seen) return
+    }
     if (!GATED.some((p) => pathname === p || pathname.startsWith(p + '/'))) return
     router.replace(status.role === 'vendor' ? '/dashboard?go=store' : '/account?tab=profile')
   }, [status, pathname])
 
-  // A vendor arriving on the dashboard with an unfinished shop is taken straight to My Store
+  // A vendor who has already seen the tour is taken straight to My Store if the shop is unfinished
   useEffect(() => {
     if (!status || status.complete || status.role !== 'vendor') return
     if (pathname !== '/dashboard' || autoOpened.current) return
+    const seenTour = status.tours.some((t) => t.startsWith('vendor-dash:')) || seenLocal('vendor-dash', status.uid)
+    if (!seenTour) return
     let tries = 0
     const timer = setInterval(() => {
       tries++
@@ -83,6 +97,19 @@ export default function SetupGate() {
     }, 400)
     return () => clearInterval(timer)
   }, [status, pathname])
+
+  // When the vendor tour ends, open My Store so they can finish their shop
+  useEffect(() => {
+    function onFinished(e) {
+      const s = statusRef.current
+      if (!e.detail || e.detail.kind !== 'vendor-dash' || !s || s.role !== 'vendor' || s.complete) return
+      setTimeout(() => {
+        if (!clickMenuItem('My Store')) router.push('/dashboard?go=store')
+      }, 300)
+    }
+    window.addEventListener('duza-tour-finished', onFinished)
+    return () => window.removeEventListener('duza-tour-finished', onFinished)
+  }, [])
 
   function openSetup() {
     if (status.role === 'vendor') {
@@ -115,7 +142,7 @@ export default function SetupGate() {
       }}
     >
       <span>
-        <strong>Step 1: finish setting up your {status.role === 'vendor' ? 'shop' : 'account'} to continue.</strong>{' '}
+        <strong>Finish setting up your {status.role === 'vendor' ? 'shop' : 'account'} to continue.</strong>{' '}
         Still missing: {status.missing.join(', ')}.
       </span>
       <button

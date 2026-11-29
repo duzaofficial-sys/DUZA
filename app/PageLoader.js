@@ -35,12 +35,12 @@ export default function PageLoader({ label = 'Loading', compact = false, tips = 
       <style>{`
         .dz-loader { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }
         .dz-loader.compact { min-height: 180px; gap: 10px; }
-        .dz-mark { font-weight: 800; font-size: 36px; letter-spacing: 0.35em; padding-left: 0.35em; color: #d4a62a; animation: dzPulse 1.3s ease-in-out infinite; }
+        .dz-mark { font-weight: 800; font-size: 36px; letter-spacing: 0.35em; padding-left: 0.35em; color: #D4AF37; animation: dzPulse 1.3s ease-in-out infinite; }
         .dz-loader.compact .dz-mark { font-size: 22px; }
         .dz-mark-img { height: 56px; width: auto; animation: dzPulse 1.3s ease-in-out infinite; }
         .dz-loader.compact .dz-mark-img { height: 34px; }
         .dz-bar { width: 150px; height: 4px; border-radius: 999px; background: rgba(212, 166, 42, 0.25); overflow: hidden; }
-        .dz-bar span { display: block; width: 45%; height: 100%; border-radius: 999px; background: #d4a62a; animation: dzSlide 1.1s ease-in-out infinite; }
+        .dz-bar span { display: block; width: 45%; height: 100%; border-radius: 999px; background: #D4AF37; animation: dzSlide 1.1s ease-in-out infinite; }
         .dz-label { margin: 0; color: var(--text-muted); font-weight: 600; font-size: 15px; }
         .dz-dots i { font-style: normal; animation: dzDot 1.2s infinite; }
         .dz-dots i:nth-child(2) { animation-delay: 0.2s; }

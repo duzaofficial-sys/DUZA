@@ -89,7 +89,7 @@ export default function CategoryScroller({ tiles, category, counts, total, onPic
         display: 'flex',
         overflowX: 'auto',
         overscrollBehaviorX: 'contain',
-        padding: '4px 0 8px',
+        padding: '2px 0 4px',
         cursor: 'grab',
         userSelect: 'none',
         WebkitUserSelect: 'none',
@@ -107,27 +107,27 @@ export default function CategoryScroller({ tiles, category, counts, total, onPic
               if (st.moved > 6) return
               onPick(c.name)
             }}
-            style={{ flex: '0 0 104px', marginRight: 16, textAlign: 'center', cursor: 'pointer' }}
+            style={{ flex: '0 0 76px', marginRight: 8, textAlign: 'center', cursor: 'pointer' }}
           >
             <div
               style={{
-                width: 76,
-                height: 76,
-                margin: '0 auto 8px',
+                width: 54,
+                height: 54,
+                margin: '0 auto 5px',
                 borderRadius: '50%',
-                background: active ? '#d4a62a' : 'var(--gold-tint)',
-                border: active ? '2px solid #0f3d2e' : '2px solid transparent',
+                background: active ? '#D4AF37' : 'var(--gold-tint)',
+                border: active ? '2px solid #0B5E1E' : '2px solid transparent',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: 32,
+                fontSize: 24,
                 transition: 'transform 0.2s, background 0.2s'
               }}
             >
               {c.icon}
             </div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.2, minHeight: 30 }}>{c.name}</div>
-            <div className="text-muted" style={{ fontSize: 11 }}>{count} items</div>
+            <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.2, minHeight: 26}}>{c.name}</div>
+            <div className="text-muted" style={{ fontSize: 10.5 }}>{count} items</div>
           </div>
         )
       })}

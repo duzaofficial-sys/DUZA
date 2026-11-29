@@ -96,7 +96,7 @@ export default function AdminReports({ onChange }) {
             <div
               className="card"
               onClick={() => setOpenId(isOpen ? null : r.id)}
-              style={{ cursor: 'pointer', borderLeft: r.status === 'open' ? '4px solid #d4a62a' : '4px solid #0f3d2e' }}
+              style={{ cursor: 'pointer', borderLeft: r.status === 'open' ? '4px solid #D4AF37' : '4px solid #0B5E1E' }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                 <div>

@@ -65,7 +65,7 @@ export default function DeliveryTracker({ orderId, role = 'buyer' }) {
         <>
           <div style={{ display: 'flex', gap: 4, margin: '8px 0' }}>
             {order.map((s, i) => (
-              <div key={s} style={{ flex: 1, height: 6, borderRadius: 3, background: i < index ? '#0f3d2e' : i === index ? '#d4a62a' : '#e2e8f0' }} />
+              <div key={s} style={{ flex: 1, height: 6, borderRadius: 3, background: i < index ? '#0B5E1E' : i === index ? '#D4AF37' : '#e2e8f0' }} />
             ))}
           </div>
           <p style={{ margin: 0, fontWeight: 600 }}>{texts[index]}</p>

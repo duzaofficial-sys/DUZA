@@ -11,6 +11,18 @@ import UserAlerts from './UserAlerts'
 import SiteFooter from './SiteFooter'
 import GuideTour from './GuideTour'
 import SetupGate from './SetupGate'
+import ShoppingQuestion from './ShoppingQuestion'
+import { Poppins } from 'next/font/google'
+import ServiceWorkerRegister from "../components/ServiceWorkerRegister";
+import InstallPrompt from "../components/InstallPrompt";
+import PushPrompt from "./PushPrompt"
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-poppins'
+})
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -22,15 +34,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: 'DUZA', statusBarStyle: 'default' },  
   title: "DUZA",
   description: "Shop from local vendors near you",
+  metadataBase: new URL('https://shopduza.com'),
 };
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' }
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  return (
-   <html lang="en" suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+return (
+  <html
+    lang="en"
+    suppressHydrationWarning
+    className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} h-full antialiased`}
+  >
       <body className="min-h-full flex flex-col">
         <Navbar />
         <SetupGate />
@@ -42,8 +58,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <RefCapture />
         <SmoothNav />
         <GuideTour />
-        <AccessGuard>{children}</AccessGuard>
+        <ShoppingQuestion />
+        <main className="dz-main">{children}</main>
         <SiteFooter />
+        <ServiceWorkerRegister />
+        <InstallPrompt />
+        <PushPrompt />
       </body>
     </html>
   );

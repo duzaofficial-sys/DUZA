@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { supabase } from '../lib/supabaseClient'
 import { playSound } from './sounds'
 
-const vendorSection = { order: 'orders', message: 'messages', review: 'reviews', promotion: 'promotions', report: 'orders', payout: 'payouts' }
+const vendorSection = { order: 'orders', message: 'messages', review: 'reviews', promotion: 'promotions', report: 'orders', payout: 'payouts', stock: 'products' }
 
 export default function UserAlerts() {
   const pathname = usePathname()
@@ -119,7 +119,7 @@ export default function UserAlerts() {
         <div
           key={t.id}
           onClick={() => open(t)}
-          style={{ background: '#0f3d2e', color: '#fff', padding: '12px 16px', borderRadius: 12, boxShadow: '0 6px 18px rgba(0,0,0,0.3)', cursor: 'pointer', fontSize: 14, maxWidth: 320 }}
+          style={{ background: '#0B5E1E', color: '#fff', padding: '12px 16px', borderRadius: 12, boxShadow: '0 6px 18px rgba(0,0,0,0.3)', cursor: 'pointer', fontSize: 14, maxWidth: 320 }}
         >
           🔔 {t.message}
           <div style={{ fontSize: 12, opacity: 0.8, marginTop: 3 }}>Tap to see</div>

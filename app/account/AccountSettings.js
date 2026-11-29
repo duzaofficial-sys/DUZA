@@ -55,7 +55,7 @@ export default function AccountSettings() {
       <h1 style={{ color: 'var(--ink)', marginBottom: 4 }}>Account Settings</h1>
       <p className="text-muted" style={{ marginBottom: 20 }}>Manage your sign-in details.</p>
 
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', maxWidth: 560, marginBottom: 20 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', maxWidth: 560, marginBottom: 20 }}>
         <p className="section-label">EMAIL</p>
         <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>✉️ Email Address</h3>
         <input className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -69,7 +69,7 @@ export default function AccountSettings() {
         </button>
       </div>
 
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', maxWidth: 560 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', maxWidth: 560 }}>
         <p className="section-label">PASSWORD</p>
         <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>🔒 Change Password</h3>
         <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>New Password</label>

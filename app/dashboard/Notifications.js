@@ -112,7 +112,7 @@ export default function Notifications({ vendorId, onRead }) {
             alignItems: 'center',
             cursor: n.is_read ? 'default' : 'pointer',
             background: n.is_read ? 'white' : 'var(--tint)',
-            borderLeft: n.is_read ? '4px solid transparent' : '4px solid #d4a62a'
+            borderLeft: n.is_read ? '4px solid transparent' : '4px solid #D4AF37'
           }}
         >
           <span style={{ fontSize: 22 }}>{typeIcons[n.type] || '📌'}</span>

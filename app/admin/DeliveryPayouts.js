@@ -141,7 +141,7 @@ export default function DeliveryPayouts({ onChange }) {
         Free delivery orders, where DUZA pays the shop the delivery fee. Send the money, then press Mark as paid.
       </p>
 
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', marginBottom: 20, maxWidth: 360 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', marginBottom: 20, maxWidth: 360 }}>
         <div className="text-muted" style={{ fontSize: 13 }}>DUZA owes shops right now</div>
         <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--ink)' }}>{money(totalOwed)}</div>
       </div>
@@ -152,7 +152,7 @@ export default function DeliveryPayouts({ onChange }) {
         const code = g.payout && g.payout.bank_code
         const wa = whatsappLink(g.vendor && (g.vendor.whatsapp_number || g.vendor.phone))
         return (
-          <div key={g.vendorId} className="card" style={{ marginBottom: 14, borderLeft: '4px solid #d4a62a' }}>
+          <div key={g.vendorId} className="card" style={{ marginBottom: 14, borderLeft: '4px solid #D4AF37' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
               <div>
                 <strong style={{ color: 'var(--ink)', fontSize: 16 }}>{g.vendor ? g.vendor.name : 'Shop #' + g.vendorId}</strong>

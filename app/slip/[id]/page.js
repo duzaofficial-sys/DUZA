@@ -60,7 +60,7 @@ export default function PayoutSlip() {
         <button className="btn btn-secondary" style={{ padding: '8px 16px', fontSize: 14 }} onClick={() => history.back()}>Back</button>
       </div>
 
-      <div className="slip-paper card" style={{ padding: 28, borderTop: '6px solid #d4a62a' }}>
+      <div className="slip-paper card" style={{ padding: 28, borderTop: '6px solid #D4AF37' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 18 }}>
           <div>
             <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--ink)' }}>{company.legalName || company.name}</div>

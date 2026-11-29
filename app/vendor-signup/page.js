@@ -132,7 +132,7 @@ export default function VendorSignup() {
   if (success) {
     return (
       <div className="container narrow" style={{ textAlign: 'center', marginTop: 80 }}>
-        <div className="card" style={{ borderTop: '5px solid #d4a62a' }}>
+        <div className="card" style={{ borderTop: '5px solid #D4AF37' }}>
           <div style={{ fontSize: 44, marginBottom: 10 }}>🎉</div>
           <h1 style={{ color: 'var(--ink)', marginBottom: 8 }}>You're all set!</h1>
           <p className="text-muted" style={{ marginBottom: 24 }}>
@@ -149,12 +149,12 @@ export default function VendorSignup() {
   return (
     <div className="container narrow" style={{ maxWidth: 560 }}>
       <div style={{ textAlign: 'center', marginBottom: 24 }}>
-        <p style={{ fontSize: 12, fontWeight: 700, color: '#d4a62a', letterSpacing: 1, marginBottom: 4 }}>DUZA VENDORS</p>
+        <p style={{ fontSize: 12, fontWeight: 700, color: '#D4AF37', letterSpacing: 1, marginBottom: 4 }}>DUZA VENDORS</p>
         <h1 style={{ color: 'var(--ink)', marginBottom: 6 }}>Become a Vendor</h1>
         <p className="text-muted">Start selling to customers in your location.</p>
       </div>
 
-      <div className="card" style={{ borderTop: '5px solid #d4a62a' }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37' }}>
         {/* Business Information */}
         <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>Business Information</h3>
 
@@ -193,7 +193,7 @@ export default function VendorSignup() {
         {LAUNCH_LOCATIONS.length !== 1 && (
           <>
             <label style={{ fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 4 }}>Location</label>
-            <LocationSelect value={universityName} onChange={setUniversityName} style={{ borderColor: '#d4a62a', borderWidth: 2 }} />
+            <LocationSelect value={universityName} onChange={setUniversityName} style={{ borderColor: '#D4AF37', borderWidth: 2 }} />
             {errors.universityName && <p style={{ color: 'var(--danger)', fontSize: 13, marginTop: -10, marginBottom: 10 }}>{errors.universityName}</p>}
           </>
         )}
@@ -214,7 +214,7 @@ export default function VendorSignup() {
         {/* Logo */}
         <h3 style={{ color: 'var(--ink)', margin: '24px 0 14px' }}>Business Logo</h3>
         {logoPreview && (
-          <img src={logoPreview} alt="Logo preview" style={{ width: 80, height: 80, borderRadius: 10, objectFit: 'cover', marginBottom: 10, border: '2px solid #d4a62a' }} />
+          <img src={logoPreview} alt="Logo preview" style={{ width: 80, height: 80, borderRadius: 10, objectFit: 'cover', marginBottom: 10, border: '2px solid #D4AF37' }} />
         )}
         <input type="file" accept="image/*" onChange={handleLogoChange} style={{ marginBottom: 20 }} />
 

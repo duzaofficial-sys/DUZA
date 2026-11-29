@@ -163,7 +163,7 @@ export default function VendorOverview({ vendorId, go }) {
       <p className="text-muted" style={{ marginBottom: 20 }}>Here's your store performance at a glance.</p>
 
       {waiting > 0 && (
-        <div className="card" style={{ marginBottom: 20, borderLeft: '4px solid #d4a62a', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+        <div className="card" style={{ marginBottom: 20, borderLeft: '4px solid #D4AF37', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
           <strong style={{ color: 'var(--ink)' }}>
             🚚 {waiting} delivery request{waiting === 1 ? '' : 's'} waiting for your delivery fee
           </strong>
@@ -197,8 +197,8 @@ export default function VendorOverview({ vendorId, go }) {
           <svg viewBox={'0 0 ' + W + ' ' + H} style={{ width: '100%', height: 'auto', display: 'block' }} role="img" aria-label="Sales chart">
             <defs>
               <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#d4a62a" stopOpacity="0.35" />
-                <stop offset="100%" stopColor="#d4a62a" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#D4AF37" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#D4AF37" stopOpacity="0.02" />
               </linearGradient>
             </defs>
             {ticks.map((t) => (
@@ -208,10 +208,10 @@ export default function VendorOverview({ vendorId, go }) {
               </g>
             ))}
             <path d={area} fill="url(#salesFill)" />
-            <path d={line} fill="none" stroke="#0f3d2e" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+            <path d={line} fill="none" stroke="#0B5E1E" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
             {series.map((s, i) => (
               <g key={i}>
-                <circle cx={px(i)} cy={py(s.value)} r="4" fill="#0f3d2e" stroke="#ffffff" strokeWidth="2">
+                <circle cx={px(i)} cy={py(s.value)} r="4" fill="#0B5E1E" stroke="#ffffff" strokeWidth="2">
                   <title>{s.label + ': ' + money(s.value)}</title>
                 </circle>
                 {(range === 7 || i % 5 === 0) && (

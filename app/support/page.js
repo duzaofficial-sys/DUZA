@@ -95,11 +95,11 @@ export default function Support() {
                 maxWidth: '80%',
                 padding: '10px 14px',
                 borderRadius: 12,
-                background: mine ? '#0f3d2e' : 'var(--tint)',
+                background: mine ? '#0B5E1E' : 'var(--tint)',
                 color: mine ? 'white' : 'var(--text)'
               }}>
                 {!mine && <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)', marginBottom: 2 }}>DUZA Team</div>}
-                {mine && m.subject && <div style={{ fontSize: 11, color: '#d4a62a', fontWeight: 700, marginBottom: 2 }}>{m.subject}</div>}
+                {mine && m.subject && <div style={{ fontSize: 11, color: '#D4AF37', fontWeight: 700, marginBottom: 2 }}>{m.subject}</div>}
                 <div style={{ whiteSpace: 'pre-line', fontSize: 14 }}>{m.body}</div>
                 <div style={{ fontSize: 11, opacity: 0.65, marginTop: 4 }}>{new Date(m.created_at).toLocaleString()}</div>
               </div>

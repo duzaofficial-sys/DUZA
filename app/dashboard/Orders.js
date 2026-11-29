@@ -184,7 +184,7 @@ export default function Orders({ vendorId, onStatusChange }) {
             const onArrival = false
             const total = Number(r.subtotal) + Number(r.service_fee) + (onArrival ? 0 : Number(r.delivery_fee || 0))
             return (
-              <div key={r.id} className="card" style={{ marginBottom: 14, borderLeft: '4px solid #d4a62a' }}>
+              <div key={r.id} className="card" style={{ marginBottom: 14, borderLeft: '4px solid #D4AF37' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
                   <div>
                     <strong style={{ color: 'var(--ink)' }}>Request #{r.id}</strong>

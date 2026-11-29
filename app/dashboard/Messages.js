@@ -121,8 +121,8 @@ export default function Messages({ vendorId, onRead }) {
                     marginBottom: 8
                   }}>
                     <div style={{
-                      background: m.sender === 'vendor' ? '#0f3d2e' : 'var(--tint)',
-                      color: m.sender === 'vendor' ? 'white' : '#0f3d2e',
+                      background: m.sender === 'vendor' ? '#0B5E1E' : 'var(--tint)',
+                      color: m.sender === 'vendor' ? 'white' : '#0B5E1E',
                       padding: '8px 12px',
                       borderRadius: 10,
                       maxWidth: '70%',

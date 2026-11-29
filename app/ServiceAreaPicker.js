@@ -17,7 +17,7 @@ export default function ServiceAreaPicker({ selected, onChange, servesAll, onSer
     fontWeight: 600,
     padding: '7px 12px',
     borderRadius: 999,
-    border: on ? '2px solid #d4a62a' : '2px solid var(--border)',
+    border: on ? '2px solid #D4AF37' : '2px solid var(--border)',
     background: on ? 'var(--gold-tint)' : 'var(--surface)',
     color: 'var(--ink)'
   })

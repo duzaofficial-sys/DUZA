@@ -173,7 +173,7 @@ export default function Logistics({ onChange }) {
           </div>
           {visible.length === 0 && <p className="text-muted">Nothing here.</p>}
           {visible.map((d) => (
-            <div key={d.id} className="card" style={{ marginBottom: 12, borderLeft: d.status === 'failed' ? '4px solid #b91c1c' : '4px solid #d4a62a' }}>
+            <div key={d.id} className="card" style={{ marginBottom: 12, borderLeft: d.status === 'failed' ? '4px solid #b91c1c' : '4px solid #D4AF37' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
                 <strong style={{ color: 'var(--ink)' }}>Order #{d.order_id}</strong>
                 <span className={d.status === 'delivered' ? 'badge badge-green' : 'badge badge-orange'}>{labels[d.status] || d.status}</span>

@@ -48,7 +48,7 @@ export default function StoreLinkBar() {
   const shareText = 'Shop ' + vendor.name + ' on DUZA: ' + link
 
   return (
-    <div className="card" style={{ marginBottom: 20, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', borderLeft: '4px solid #d4a62a' }}>
+    <div className="card" style={{ marginBottom: 20, padding: '12px 16px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', borderLeft: '4px solid #D4AF37' }}>
       <div style={{ flex: 1, minWidth: 220 }}>
         <strong style={{ color: 'var(--ink)', fontSize: 14 }}>🔗 Your store link</strong>
         <p style={{ margin: '2px 0 0', fontSize: 13, wordBreak: 'break-all' }} className="text-muted">{link}</p>

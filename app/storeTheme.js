@@ -1,5 +1,5 @@
 export const palettes = [
-  { name: 'DUZA', primary: '#0f3d2e', accent: '#d4a62a' },
+  { name: 'DUZA', primary: '#0B5E1E', accent: '#D4AF37' },
   { name: 'Ocean', primary: '#0b3c5d', accent: '#1fa2ff' },
   { name: 'Sunset', primary: '#7c2d12', accent: '#fb923c' },
   { name: 'Berry', primary: '#581c87', accent: '#f472b6' },
@@ -16,8 +16,8 @@ export const fonts = {
 }
 
 export const defaultTheme = {
-  primary: '#0f3d2e',
-  accent: '#d4a62a',
+  primary: '#0B5E1E',
+  accent: '#D4AF37',
   style: 'light',
   buttons: 'rounded',
   font: 'modern',

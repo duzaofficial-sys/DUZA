@@ -6,7 +6,7 @@ const letters = [
 ]
 
 export default function DuzaLogo({ size = 64, tone = 'dark', showBar = true }) {
-  const color = tone === 'light' ? '#d4a62a' : '#0f3d2e'
+  const color = tone === 'light' ? '#D4AF37' : '#0B5E1E'
 
   return (
     <div className="duza-logo" style={{ fontSize: size, color }} aria-label="DUZA" role="img">

@@ -1,10 +1,10 @@
 export default function CartRunner({ size = 180, tone = 'dark', empty = false }) {
   const light = tone === 'light'
-  const ink = light ? 'var(--tint)' : '#0f3d2e'
+  const ink = light ? 'var(--tint)' : '#0B5E1E'
   const basketFill = light ? 'rgba(255,255,255,0.12)' : '#ffffff'
-  const bag = light ? 'var(--tint)' : '#0f3d2e'
+  const bag = light ? 'var(--tint)' : '#0B5E1E'
   const ground = light ? 'rgba(255,255,255,0.35)' : '#cbd5d0'
-  const spoke = light ? '#0f3d2e' : '#ffffff'
+  const spoke = light ? '#0B5E1E' : '#ffffff'
 
   return (
     <svg
@@ -25,22 +25,22 @@ export default function CartRunner({ size = 180, tone = 'dark', empty = false })
       <g className="runner-bob">
         <g className="runner-leg b" fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round">
           <path d="M50 78 L50 111" />
-          <path d="M46 115 L58 115" stroke="#d4a62a" strokeWidth="6" />
+          <path d="M46 115 L58 115" stroke="#D4AF37" strokeWidth="6" />
         </g>
         <g className="runner-leg" fill="none" stroke={ink} strokeWidth="8" strokeLinecap="round">
           <path d="M50 78 L50 111" />
-          <path d="M46 115 L58 115" stroke="#d4a62a" strokeWidth="6" />
+          <path d="M46 115 L58 115" stroke="#D4AF37" strokeWidth="6" />
         </g>
 
-        <path d="M50 78 L58 44" stroke="#d4a62a" strokeWidth="13" strokeLinecap="round" fill="none" />
+        <path d="M50 78 L58 44" stroke="#D4AF37" strokeWidth="13" strokeLinecap="round" fill="none" />
         <circle cx="62" cy="29" r="11" fill="#f1c9a5" />
         <path d="M51 29 A11 11 0 0 1 73 29 Z" fill="#2b1d12" />
-        <path d="M58 49 L90 64" stroke="#d4a62a" strokeWidth="7" strokeLinecap="round" fill="none" />
+        <path d="M58 49 L90 64" stroke="#D4AF37" strokeWidth="7" strokeLinecap="round" fill="none" />
         <circle cx="91" cy="64" r="4.5" fill="#f1c9a5" />
 
         {!empty && (
           <>
-            <rect x="108" y="38" width="18" height="18" rx="3" fill="#d4a62a" />
+            <rect x="108" y="38" width="18" height="18" rx="3" fill="#D4AF37" />
             <rect x="128" y="30" width="16" height="24" rx="3" fill={bag} />
             <path d="M132 30 Q136 22 140 30" stroke={bag} strokeWidth="2.5" fill="none" strokeLinecap="round" />
           </>

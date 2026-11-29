@@ -67,7 +67,7 @@ export default function MyProfile({ userId, onSaved }) {
       <h1 style={{ color: 'var(--ink)', marginBottom: 4 }}>My Profile</h1>
       <p className="text-muted" style={{ marginBottom: 20 }}>Save your details once so you don't have to type them again.</p>
 
-      <div className="card" style={{ borderTop: '5px solid #d4a62a', maxWidth: 560 }}>
+      <div className="card" style={{ borderTop: '5px solid #D4AF37', maxWidth: 560 }}>
         <p className="section-label">YOUR DETAILS</p>
         <h3 style={{ color: 'var(--ink)', marginBottom: 14 }}>👤 Contact and delivery</h3>
 
@@ -93,7 +93,7 @@ export default function MyProfile({ userId, onSaved }) {
             type="checkbox"
             checked={useAtCheckout}
             onChange={(e) => setUseAtCheckout(e.target.checked)}
-            style={{ accentColor: '#d4a62a', width: 18, height: 18 }}
+            style={{ accentColor: '#D4AF37', width: 18, height: 18 }}
           />
           Save these details for faster checkout
         </label>

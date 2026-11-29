@@ -3,15 +3,34 @@ import { useState, useEffect, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { supabase } from '../lib/supabaseClient'
 import OlufunkeAvatar from './OlufunkeAvatar'
-import { getSetupStatus, TOUR_VERSION } from './setupStatus'
+import { getSetupStatus, TOUR_VERSION, seenLocal, markLocal } from './setupStatus'
 
-const localKey = (kind, id) => 'duzaTour_' + TOUR_VERSION + '_' + kind + '_' + id
 const isPhone = () => typeof window !== 'undefined' && window.innerWidth < 900
 
-// ---------- Tour A: the welcome tour on the shop ----------
-function welcomeSteps(role, name) {
+// The light/dark button: found by what it says or does, so its class name does not matter
+function findThemeButton() {
+  const top = Array.from(document.querySelectorAll('button, a')).filter((el) => {
+    const r = el.getBoundingClientRect()
+    return r.width > 0 && r.height > 0 && r.top < 130
+  })
+  const byWords = top.find((el) =>
+    /theme|dark|light|mode/i.test((el.getAttribute('aria-label') || '') + ' ' + (el.getAttribute('title') || '') + ' ' + String(el.className || ''))
+  )
+  if (byWords) return byWords
+  return top.find((el) => el.tagName === 'BUTTON' && !el.closest('form') && !String(el.className || '').includes('avatar')) || null
+}
+
+// ---------- Tour A: the shopping tour ----------
+function welcomeSteps(name, alsoVendor) {
   const hi = name ? ', ' + name.split(' ')[0] : ''
-  const shared = [
+  return [
+    {
+      page: '/store',
+      title: 'Hello' + hi + '! I am Olufunke 👋',
+      text: alsoVendor
+        ? 'Your shop is ready. Now let me show you DUZA as a shopper, so you can buy from other shops too.'
+        : 'Welcome to DUZA. I will show you around the shop in under a minute, then help you set up your account.'
+    },
     { selector: '.topbar-search', title: 'Search', text: 'Looking for something? Type it here and the shop finds it for you.', placement: 'bottom' },
     { selector: '.cat-scroll-wrap', title: 'Categories', text: 'Swipe or drag this row to browse by category: clothes, shoes, perfumes, decor and more.', placement: 'bottom' },
     { selector: '.heart-btn', title: 'Save for later', text: 'Tap the heart on a product to save it. Find your saved items later.', placement: 'bottom' },
@@ -23,39 +42,17 @@ function welcomeSteps(role, name) {
     },
     {
       selector: 'a[aria-label="My account"]',
-      title: role === 'vendor' ? 'Your shopping account 👤' : 'Your account 👤',
+      title: 'Your account 👤',
       text: 'Your orders, delivery codes, messages and profile live here. A number pops up on this icon whenever there is news about your order.',
       placement: 'bottom'
     },
-    { selector: '.topbar-theme', title: 'Light or dark', text: 'Switch between a light and a dark look, whichever is easier on your eyes.', placement: 'bottom' },
-    { selector: '.topbar-avatar', title: 'Your menu', text: 'Rewards, help and support, and logging out are in here.', placement: 'bottom' }
-  ]
-
-  if (role === 'vendor') {
-    const dash = isPhone()
-      ? { selector: '.topbar-dash-mobile', title: 'Your shop dashboard 🏪', text: 'Tap this to run your shop: orders, products, messages and settings. A number pops up here whenever something needs you.', placement: 'bottom' }
-      : { selector: '.topbar-links a[href="/dashboard"]', title: 'Your shop dashboard 🏪', text: 'This opens your shop dashboard: orders, products, messages and settings. A number pops up here whenever something needs you.', placement: 'bottom' }
-    return [
-      { page: '/store', title: 'Hello' + hi + '! I am Olufunke 👋', text: 'Welcome to DUZA. I will show you around in under a minute, then help you set up your shop.' },
-      dash,
-      ...shared,
-      {
-        title: 'Last step: set up your shop 🏪',
-        text: 'Before you continue, add your logo, description, WhatsApp number and opening hours so customers can trust your shop. After that I will show you around your dashboard.',
-        finishLabel: 'Set up my shop →',
-        finishHref: '/dashboard?go=store'
-      }
-    ]
-  }
-
-  return [
-    { page: '/store', title: 'Hello' + hi + '! I am Olufunke 👋', text: 'Welcome to DUZA. I will show you around the shop in under a minute, then help you set up your account.' },
-    ...shared,
+    { selector: '.topbar-avatar', title: 'Light or dark ☀️', text: 'Open your menu (the last button at the bottom) and choose Light mode or Dark mode, whichever is easier on your eyes.', placement: 'top' },
+    { selector: '.topbar-avatar', title: 'Your menu', text: 'Rewards, help and support, terms and policies, and logging out are in here.', placement: 'bottom' },
     { title: 'Sizes and colours', text: 'Some products have sizes or colours. Pick yours on the product page before adding to your cart.' },
-    { title: 'Checking out', text: 'Payment is safe, through Paystack. If a DUZA rider delivers, you get a delivery code. Give it to the rider only when your order is in your hands, then check everything is right and confirm.' },
+    { title: 'Checking out', text: 'Payment is safe and online. If a DUZA rider delivers, you get a delivery code. Give it to the rider only when your order is in your hands, then check everything is right and confirm.' },
     {
       title: 'Last step: set up your account 🧩',
-      text: 'Before you continue, tell us your name, phone number, delivery address and location. It takes a minute and makes checkout faster. I will show you around your account afterwards.',
+      text: 'Tell us your name, phone number, delivery address and location. It takes a minute and makes checkout faster. I will show you around your account afterwards.',
       finishLabel: 'Set up my account →',
       finishHref: '/account?tab=profile'
     }
@@ -66,36 +63,46 @@ function welcomeSteps(role, name) {
 function customerDashSteps() {
   return [
     { page: '/account', title: 'Welcome to your account 👤', text: 'Everything about your shopping lives here. Let me show you where things are.' },
-    { sidebar: true, selector: '.acct-item', match: 'Overview', title: 'Overview', text: 'A quick look at your recent orders and anything that needs you.', placement: 'right' },
-    { sidebar: true, selector: '.acct-item', match: 'Orders', title: 'My Orders 🧾', text: 'Track every order here. You will see your delivery code, the rider\'s name and number, and the time they expect to arrive. When your package arrives, confirm it or report a problem.', placement: 'right' },
-    { sidebar: true, selector: '.acct-item', match: 'Messages', title: 'Messages 💬', text: 'Replies from shops appear here, with a number on the icon at the top.', placement: 'right' },
-    { sidebar: true, selector: '.acct-item', match: 'Profile', title: 'My Profile', text: 'Your name, phone and delivery address are saved here and used at checkout. You can change them any time.', placement: 'right' },
-    { sidebar: true, selector: '.acct-item', match: 'Settings', title: 'Settings', text: 'Change your email or password here.', placement: 'right' },
+    { sidebar: true, selector: '.vp-item', match: 'Overview', title: 'Overview', text: 'A quick look at your recent orders and anything that needs you.', placement: 'right' },
+    { sidebar: true, selector: '.vp-item', match: 'Orders', title: 'My Orders 🧾', text: "Track every order here. You will see your delivery code, the rider's name and number, and the time they expect to arrive. When your package arrives, confirm it or report a problem.", placement: 'right' },
+    { sidebar: true, selector: '.vp-item', match: 'Messages', title: 'Messages 💬', text: 'Replies from shops appear here, with a number on the icon at the top.', placement: 'right' },
+    { sidebar: true, selector: '.vp-item', match: 'Profile', title: 'My Profile', text: 'Your name, phone and delivery address are saved here and used at checkout. You can change them any time.', placement: 'right' },
+    { sidebar: true, selector: '.vp-item', match: 'Settings', title: 'Settings', text: 'Change your email or password here.', placement: 'right' },
     { title: 'Delivery is chosen in your cart', text: 'You pick pickup or delivery in your cart, and you see the fee before you pay. You can pay the delivery fee online or give it to the rider in cash on arrival.' },
     { title: 'You are all set! 🎉', text: 'Go back to the shop and enjoy. Open "Take a tour" in your menu any time to see me again.', finishLabel: 'Start shopping →', finishHref: '/store' }
   ]
 }
 
-// ---------- Tour B: the vendor dashboard ----------
-function vendorDashSteps() {
+// ---------- The vendor tour: it starts the moment a new vendor reaches the dashboard ----------
+function vendorDashSteps(name) {
+  const hi = name ? ', ' + name.split(' ')[0] : ''
   return [
-    { page: '/dashboard', title: 'Welcome to your dashboard 🏪', text: 'This is where you run your shop. Let me show you each part.' },
-    { sidebar: true, selector: '.vp-item', match: 'Overview', title: 'Overview', text: 'Your shop at a glance: orders, sales and anything that needs you.', placement: 'right' },
-    { sidebar: true, selector: '.vp-item', match: 'Products', title: 'Products 📦', text: 'Add products with photos, sizes and colours. DUZA sets the delivery fee for each product. If a product is too big for DUZA riders, DUZA marks it "vendor delivers" and then you set that product\'s delivery fee and keep it.', placement: 'right' },
-    { sidebar: true, selector: '.vp-item', match: 'Orders', title: 'Orders 🧾', text: 'New orders pop up here with a sound. Mark an order "Ready for delivery" when it is packed. A DUZA rider collects it and delivers it with the customer\'s code. For big items you deliver yourself, mark the order Completed. After the customer confirms, you are paid.', placement: 'right' },
-    { sidebar: true, selector: '.vp-item', match: 'Messages', title: 'Messages 💬', text: 'Customers\' questions appear here. Quick replies win sales.', placement: 'right' },
+    { page: '/dashboard', title: 'Welcome' + hi + '! 🏪', text: 'Your shop has been created. I am Olufunke, and I will show you around your dashboard. Then you finish setting up your shop.' },
+    { sidebar: true, selector: '.vp-item', match: 'My Store', title: 'Start here: My Store', text: 'Add your logo, description, WhatsApp number, opening hours and address. Customers cannot see your shop properly until these are filled in.', placement: 'right' },
+    { sidebar: true, selector: '.vp-item', match: 'Products', title: 'Products 📦', text: "Add products with photos, sizes and colours. DUZA sets the delivery fee for each product. If a product is too big for DUZA riders, DUZA marks it 'vendor delivers', and then you set that product's delivery fee and keep it.", placement: 'right' },
+    { sidebar: true, selector: '.vp-item', match: 'Orders', title: 'Orders 🧾', text: "New orders pop up here with a sound. Mark an order 'Ready for delivery' when it is packed. A DUZA rider collects it and delivers it with the customer's code. For big items you deliver yourself, mark the order Completed. After the customer confirms, you are paid.", placement: 'right' },
+    { sidebar: true, selector: '.vp-item', match: 'Messages', title: 'Messages 💬', text: "Customers' questions appear here. Quick replies win sales.", placement: 'right' },
     { sidebar: true, selector: '.vp-item', match: 'Reviews', title: 'Reviews ⭐', text: 'Only customers with a completed order can review you. Your rating shows once you have 3 reviews. You can reply to reviews, or flag an unfair one for DUZA to check.', placement: 'right' },
     { sidebar: true, selector: '.vp-item', match: 'Promotions', title: 'Promotions 📣', text: 'Feature your products at the top of the shop for ₦500 a week.', placement: 'right' },
     { sidebar: true, selector: '.vp-item', match: 'Settings', title: 'Store Settings ⚙️', text: 'Add your bank details here so DUZA can pay you. Without them, customers cannot buy from you. You can also choose whether to show how many orders you have completed.', placement: 'right' },
     { title: 'Subscription', text: 'Your shop stays live with a ₦2,000 monthly subscription. Your first month is free, and you can earn discounts by bringing new customers.' },
-    { title: 'You are all set! 🎉', text: 'Add your first products and share your shop link. Open "Take a tour" in your menu any time to see me again.', finishLabel: 'Add products →', finishHref: '/dashboard?go=products' }
+    {
+      title: 'Now finish your shop 🎯',
+      text: 'I will open My Store for you. Fill in the missing details and press Save. When your shop is complete, I will have one more question for you.',
+      finishLabel: 'Open My Store →'
+    }
   ]
 }
-
-function buildSteps(kind, who) {
-  if (kind === 'welcome') return welcomeSteps(who.role, who.name)
+    const dash = {
+      selector: '.topbar-dash-mobile',
+      title: 'Your shop dashboard 🏪',
+      text: 'This opens your shop dashboard: orders, products, messages and settings. A number pops up here whenever something needs you.',
+      placement: 'top'
+    }
+function buildSteps(kind, who, alsoVendor) {
+  if (kind === 'welcome') return welcomeSteps(who.name, alsoVendor)
   if (kind === 'customer-dash') return customerDashSteps()
-  return vendorDashSteps()
+  return vendorDashSteps(who.name)
 }
 
 // On a phone the side menu is hidden, so the menu steps become one summary
@@ -108,7 +115,10 @@ function collapseSidebar(list) {
       continue
     }
     if (!added) {
-      out.push({ title: 'Your menu', text: 'Use the menu to reach every part of your dashboard: ' + list.filter((x) => x.sidebar).map((x) => x.title.replace(/[^\w\s]/g, '').trim()).join(', ') + '.' })
+      out.push({
+        title: 'Your menu',
+        text: 'Use the menu to reach every part of your dashboard: ' + list.filter((x) => x.sidebar).map((x) => x.title.replace(/[^\w\s]/g, '').trim()).join(', ') + '.'
+      })
       added = true
     }
   }
@@ -116,14 +126,16 @@ function collapseSidebar(list) {
 }
 
 function kindFor(role, pathname) {
-  if (pathname === '/store') return 'welcome'
+  if (pathname === '/store') return role === 'vendor' ? null : 'welcome'
   if (role === 'customer' && (pathname === '/account' || pathname.startsWith('/account/'))) return 'customer-dash'
   if (role === 'vendor' && pathname === '/dashboard') return 'vendor-dash'
   return null
 }
 
 function findTarget(step) {
-  if (!step || !step.selector) return null
+  if (!step) return null
+  if (step.find) return step.find()
+  if (!step.selector) return null
   const nodes = Array.from(document.querySelectorAll(step.selector)).filter((el) => {
     const r = el.getBoundingClientRect()
     return r.width > 0 && r.height > 0
@@ -138,7 +150,7 @@ async function whoAmI() {
   if (!user) return null
   const status = await getSetupStatus(supabase, user.id)
   if (status.role === 'other') return null
-  return { id: user.id, role: status.role, name: status.name, complete: status.complete, tourSeen: status.tourSeen }
+  return { id: user.id, role: status.role, name: status.name, complete: status.complete, tourSeen: status.tourSeen, tours: status.tours }
 }
 
 export default function GuideTour() {
@@ -152,10 +164,10 @@ export default function GuideTour() {
   const pathRef = useRef(pathname)
   pathRef.current = pathname
 
-  function begin(kind, who) {
+  function begin(kind, who, alsoVendor) {
     kindRef.current = kind
     whoRef.current = who
-    let list = buildSteps(kind, who)
+    let list = buildSteps(kind, who, !!alsoVendor)
     if (isPhone()) list = collapseSidebar(list)
     setIndex(0)
     setRect(null)
@@ -172,32 +184,47 @@ export default function GuideTour() {
     async function check() {
       const who = await whoAmI()
       if (!who || cancelled) return
-      const kind = kindFor(who.role, pathname)
-      if (!kind) return
-      let seen = false
-      try {
-        seen = localStorage.getItem(localKey(kind, who.id)) === '1'
-      } catch (e) {}
-      if (seen) return
-      if (kind === 'welcome' && who.tourSeen) {
+
+      let kind = kindFor(who.role, pathname)
+      let alsoVendor = false
+      let forced = false
+
+      // A vendor who said "yes" to a shopping account gets the shopping tour, then the account tour
+      if (who.role === 'vendor' && pathname === '/store') {
         try {
-          localStorage.setItem(localKey(kind, who.id), '1')
+          forced = localStorage.getItem('duzaForceCustomerTour') === '1'
         } catch (e) {}
-        return
+        if (!forced) return
+        kind = 'welcome'
+        alsoVendor = true
       }
-      if (kind !== 'welcome') {
-        const { data: profile } = await supabase.from('profiles').select('tours_seen').eq('user_id', who.id).maybeSingle()
-        if (((profile && profile.tours_seen) || []).includes(kind + ':' + TOUR_VERSION)) {
-          try {
-            localStorage.setItem(localKey(kind, who.id), '1')
-          } catch (e) {}
+      if (who.role === 'vendor' && (pathname === '/account' || pathname.startsWith('/account/'))) {
+        try {
+          forced = localStorage.getItem('duzaForceCustomerDash') === '1'
+        } catch (e) {}
+        if (!forced) return
+        kind = 'customer-dash'
+      }
+      if (!kind) return
+
+      if (!forced) {
+        if (seenLocal(kind, who.id)) return
+        if (who.tours.includes(kind + ':' + TOUR_VERSION)) {
+          markLocal(kind, who.id)
           return
         }
-        if (!who.complete) return // profile setup comes first, then the dashboard tour
+        // A customer finishes their profile before the account tour. The vendor tour comes first.
+        if (kind === 'customer-dash' && !who.complete) return
       }
       if (cancelled) return
       setTimeout(() => {
-        if (!cancelled) begin(kind, who)
+        if (cancelled) return
+        if (kind === 'welcome' && forced) {
+          try {
+            localStorage.removeItem('duzaForceCustomerTour')
+          } catch (e) {}
+        }
+        begin(kind, who, alsoVendor)
       }, 900)
     }
 
@@ -217,9 +244,9 @@ export default function GuideTour() {
       const kind = kindFor(who.role, pathRef.current) || 'welcome'
       if (kind === 'welcome' && pathRef.current !== '/store') {
         router.push('/store')
-        setTimeout(() => begin(kind, who), 1200)
+        setTimeout(() => begin(kind, who, who.role === 'vendor'), 1200)
       } else {
-        begin(kind, who)
+        begin(kind, who, who.role === 'vendor' && kind === 'welcome')
       }
     }
     window.addEventListener('duza-start-tour', onStart)
@@ -245,7 +272,7 @@ export default function GuideTour() {
         setTimeout(() => {
           if (!cancelled) setRect(el.getBoundingClientRect())
         }, 350)
-      } else if (step.selector && tries < 8) {
+      } else if ((step.selector || step.find) && tries < 8) {
         tries++
         setTimeout(locate, 250)
       } else {
@@ -284,9 +311,12 @@ export default function GuideTour() {
     setSteps(null)
     setRect(null)
     if (!who || !kind) return
+    markLocal(kind, who.id)
     try {
-      localStorage.setItem(localKey(kind, who.id), '1')
+      if (kind === 'welcome' && who.role === 'vendor') localStorage.setItem('duzaForceCustomerDash', '1')
+      if (kind === 'customer-dash' && who.role === 'vendor') localStorage.removeItem('duzaForceCustomerDash')
     } catch (e) {}
+    window.dispatchEvent(new CustomEvent('duza-tour-finished', { detail: { kind } }))
     const { data: profile } = await supabase.from('profiles').select('tours_seen').eq('user_id', who.id).maybeSingle()
     const seen = Array.from(new Set([...((profile && profile.tours_seen) || []), kind + ':' + TOUR_VERSION]))
     await supabase.from('profiles').upsert({ user_id: who.id, tours_seen: seen }, { onConflict: 'user_id' })
@@ -336,7 +366,7 @@ export default function GuideTour() {
           style={{
             position: 'fixed', zIndex: 10001, pointerEvents: 'none', borderRadius: 12,
             top: hole.top, left: hole.left, width: hole.width, height: hole.height,
-            boxShadow: '0 0 0 9999px rgba(0,0,0,0.6), 0 0 0 3px #d4a62a',
+            boxShadow: '0 0 0 9999px rgba(0,0,0,0.6), 0 0 0 3px #D4AF37',
             transition: 'all 0.25s ease'
           }}
         />
@@ -350,13 +380,13 @@ export default function GuideTour() {
         <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
           <OlufunkeAvatar size={52} />
           <div style={{ flex: 1 }}>
-            <strong style={{ color: 'var(--ink, #0f3d2e)', fontSize: 16 }}>{step.title}</strong>
+            <strong style={{ color: 'var(--ink, #0B5E1E)', fontSize: 16 }}>{step.title}</strong>
             <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.5 }}>{step.text}</p>
           </div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', gap: 5, margin: '12px 0 10px' }}>
           {steps.map((_, i) => (
-            <span key={i} style={{ width: i === index ? 16 : 6, height: 6, borderRadius: 3, background: i === index ? '#d4a62a' : '#cbd5e1', transition: 'width 0.2s' }} />
+            <span key={i} style={{ width: i === index ? 16 : 6, height: 6, borderRadius: 3, background: i === index ? '#D4AF37' : '#cbd5e1', transition: 'width 0.2s' }} />
           ))}
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>

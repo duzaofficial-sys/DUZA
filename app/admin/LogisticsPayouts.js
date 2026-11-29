@@ -43,7 +43,7 @@ export function MoneyOverview() {
       <p className="text-muted" style={{ marginBottom: 14 }}>Everything DUZA owes and keeps, from the orders paid since payments moved to DUZA's account.</p>
       <div className="grid">
         {cards.map(([label, value]) => (
-          <div key={label} className="card" style={{ borderTop: '4px solid #d4a62a' }}>
+          <div key={label} className="card" style={{ borderTop: '4px solid #D4AF37' }}>
             <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--ink)' }}>{money(value)}</div>
             <div className="text-muted" style={{ fontSize: 13 }}>{label}</div>
           </div>
@@ -141,7 +141,7 @@ export default function LogisticsPayouts({ onChange }) {
         const d = details[id]
         const msg = messages[id]
         return (
-          <div key={id} className="card" style={{ marginBottom: 16, borderLeft: Number(row.eligible) > 0 ? '4px solid #0f3d2e' : '4px solid #d4a62a' }}>
+          <div key={id} className="card" style={{ marginBottom: 16, borderLeft: Number(row.eligible) > 0 ? '4px solid #0B5E1E' : '4px solid #D4AF37' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
               <div>
                 <strong style={{ color: 'var(--ink)', fontSize: 17 }}>🛵 {row.partner_name}</strong>

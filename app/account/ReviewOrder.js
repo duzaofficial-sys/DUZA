@@ -68,7 +68,7 @@ export default function ReviewOrder({ order, userId }) {
           <button
             key={n}
             onClick={() => setStars(n)}
-            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 28, color: n <= stars ? '#d4a62a' : '#cbd5e1', padding: '0 2px' }}
+            style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 28, color: n <= stars ? '#D4AF37' : '#cbd5e1', padding: '0 2px' }}
             aria-label={n + ' stars'}
           >
             ★
