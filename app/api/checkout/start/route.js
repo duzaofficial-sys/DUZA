@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { admin, getUser, paystackRequest } from '../../../../lib/serverTools'
 import { processorFeeFor } from '../../../../lib/settings'
 import { buildDraft, saveCheckout } from '../../../../lib/checkout'
+import { shoppingClosedFor } from '../../../../lib/access'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -12,6 +13,8 @@ function fail(message, status = 400) {
 
 export async function POST(req) {
   const user = await getUser(req)
+  const closed = await shoppingClosedFor(user.id)
+  if (closed) return NextResponse.json({ error: closed }, { status: 403 })
   if (!user) return fail('Please log in first.', 401)
 
   let body

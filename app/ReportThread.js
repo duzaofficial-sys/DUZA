@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import HandoverEvidence from './HandoverEvidence'
 
 const roleLabel = { customer: 'Customer', vendor: 'Shop', admin: 'DUZA' }
 

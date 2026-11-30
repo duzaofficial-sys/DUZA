@@ -1,7 +1,10 @@
 import { company } from './company'
 
-export const LEGAL_UPDATED = '24 November 2026'
-export const LEGAL_VERSION = '2026-11'
+export const LEGAL_UPDATED = '29 November 2026'
+export const LEGAL_VERSION = '2026-11-29'
+
+// Shops pay no subscription until this date. Change this one line if the offer changes.
+const FREE_UNTIL = '31 Janaury 2027'
 
 const who = company.legalName ? company.legalName + ' (DUZA)' : 'DUZA'
 const contact = [
@@ -21,7 +24,8 @@ export const docs = {
       'DUZA is a marketplace. Independent shops sell to you, and DUZA handles payment, delivery and problem solving.',
       'You pay DUZA online. DUZA keeps the shop\'s money safe until you have your order and confirm it, or 24 hours pass with no problem reported.',
       'If a DUZA rider delivers, give the rider your delivery code only when your order is in your hands.',
-      'If something is wrong, report it from My Orders, per product, with photos.'
+      'If something is wrong, report it from My Orders, per product, with photos.',
+      'You choose which alerts you get, and you can download your data or delete your account yourself in Account Settings.'
     ],
     sections: [
       {
@@ -32,9 +36,16 @@ export const docs = {
         ]
       },
       {
+        title: 'Opening in stages',
+        paragraphs: [
+          'DUZA may open in stages. For example, shops may be able to join before customers can order, or sign-up and log-in may be limited to certain people or places for a time. We may open, limit or pause any part of DUZA, for testing, for safety, or for other good reasons. We will tell you in the app when something important changes.'
+        ]
+      },
+      {
         title: 'Your account',
         paragraphs: [
           'You must be 18 or older, or have the permission of a parent or guardian. You must give correct information, including your name, phone number, delivery address and location, and keep it up to date.',
+          'You can sign up with your email address and a password, or with your Google account. If you use Google, Google gives us your name and email address, and we never see your Google password.',
           'Keep your password private. You are responsible for what happens on your account. One person should have one account.'
         ]
       },
@@ -97,6 +108,13 @@ export const docs = {
         ]
       },
       {
+        title: 'Notifications, emails and following shops',
+        paragraphs: [
+          'We send you notifications about your orders, deliveries, messages and refunds. These are part of the service. You get them inside DUZA and by email. If you turn on phone alerts, you also get them as notifications on your phone, even when DUZA is closed. You can turn phone alerts off at any time in your phone or browser settings for DUZA.',
+          'You can follow a shop to hear when it adds new products, and you can unfollow at any time. DUZA limits how often a shop can alert you. We only send you offers or news if you agree to it, or if you joined our waiting list to be told when DUZA opens.'
+        ]
+      },
+      {
         title: 'Promotions, credit and rewards',
         paragraphs: [
           'From time to time DUZA may offer free delivery, discounts or credit, for example for new customers or referrals. These are limited, may change or end, have no cash value, and can only be used as described. Credit can only reduce DUZA\'s service fee. Misusing a promotion, for example with fake accounts, can lead to its removal and to your account being closed.'
@@ -121,9 +139,11 @@ export const docs = {
         ]
       },
       {
-        title: 'Suspending or closing accounts',
+        title: 'Closing or deleting your account',
         paragraphs: [
-          'We may suspend or close an account that breaks these terms or puts others at risk. You may ask us to close your account at any time through Help & Support. Orders already in progress will be completed first.'
+          'You can delete your account yourself in Account Settings, using Delete my account. You cannot do this while an order, refund or problem report is still open, so please let those finish first. Shops should contact DUZA through Help & Support, so that money and orders can be settled before a shop closes.',
+          'When you delete your account, we remove your login and personal details. We keep order and payment records without your name, phone number and address, because we must. The Privacy Policy explains this.',
+          'We may suspend or close an account that breaks these terms or puts others at risk. Orders already in progress will be completed first.'
         ]
       },
       {
@@ -147,9 +167,10 @@ export const docs = {
     short: 'The rules for selling on DUZA.',
     summary: [
       'You keep the full price you set for your items. Customers pay DUZA\'s fees on top.',
-      'DUZA holds the customer\'s payment and pays you by bank transfer after the customer confirms, or 24 hours pass with no problem reported.',
+      'DUZA holds the customer\'s payment and pays you by bank transfer 24 hours after your order is delivered, if no problem has been reported.',
       'DUZA riders collect orders from you when you mark them "Ready for delivery". For big items DUZA marks as "vendor delivers", you deliver and keep the delivery fee.',
-      'Your first month is free, then a monthly subscription keeps your shop visible.'
+      'There is no subscription fee until ' + FREE_UNTIL + '. After that, a monthly subscription keeps your shop visible.',
+      'DUZA opens to shops first. Customers can see and order from your shop once DUZA opens to customers.'
     ],
     sections: [
       {
@@ -166,9 +187,15 @@ export const docs = {
         ]
       },
       {
-        title: 'Subscription, free month and promotions',
+        title: 'Launch period',
         paragraphs: [
-          'Your first month is free, starting from DUZA\'s opening date or the date you join, whichever is later. After that you pay a monthly subscription (currently ₦2,000) to keep your shop live. If it expires, your shop and products are hidden until you renew. We send reminders before this happens.',
+          'DUZA is opening to shops first. Until DUZA opens to customers, your shop and products can be seen by you, other shops and DUZA, but customers cannot see them or place orders. Use this time to add your products and finish your shop profile. We will announce the date DUZA opens to customers.'
+        ]
+      },
+      {
+        title: 'Subscription, free period and promotions',
+        paragraphs: [
+          'Shops pay no subscription until ' + FREE_UNTIL + '. After that you pay a monthly subscription (currently ₦2,499) to keep your shop live. If it expires, your shop and products are hidden until you renew. We send reminders before this happens.',
           'You can pay to feature products at the top of the shop (currently ₦500 a week). Prices can change. We will tell you before a change applies to you. Subscription and promotion payments are not refundable, except where we made a mistake.'
         ]
       },
@@ -180,8 +207,7 @@ export const docs = {
           'only products you are allowed to sell. No illegal, counterfeit, stolen, dangerous, adult or prohibited items',
           'no fake or misleading listings, and no goods that differ from what is shown',
           'keeping stock up to date so you do not accept orders you cannot fulfil'
-        ],
-        paragraphs2: []
+        ]
       },
       {
         title: 'What you earn and what customers pay',
@@ -198,6 +224,13 @@ export const docs = {
         ]
       },
       {
+        title: 'Alerts, emails and your sales summary',
+        paragraphs: [
+          'DUZA tells you about new orders, messages, reviews, reports and low stock inside DUZA, by email for important events, and as phone alerts if you turn them on. Every Monday we may email you a short summary of your sales, orders waiting for you and products that are low in stock. You can switch this weekly email off in Store Settings.',
+          'Customers can follow your shop and get an alert when you add new products. DUZA limits how often a customer is alerted. The sales figures you see in your dashboard come from your own paid orders.'
+        ]
+      },
+      {
         title: 'Delivery of your orders',
         paragraphs: [
           'For most products, a DUZA rider collects the order. Mark it "Ready for delivery" only when it is packed and ready. Riders deliver with the customer\'s delivery code. The order is marked completed automatically when the rider confirms delivery. You cannot mark rider deliveries as completed yourself.',
@@ -208,7 +241,7 @@ export const docs = {
       {
         title: 'Getting paid',
         paragraphs: [
-          'The customer\'s payment is held by DUZA. When the customer confirms the order, or 24 hours pass after delivery with no problem reported, your share becomes eligible for payout. DUZA pays eligible amounts by bank transfer to your saved account. We will tell you our payout schedule in the app.',
+                    'The customer\'s payment is held by DUZA. DUZA pays your share by bank transfer 24 hours after the order is delivered or collected, as long as no problem has been reported. If the customer confirms the order sooner, we may pay sooner.',
           'If a customer reports a problem, the affected amount is held until it is settled. You are responsible for your own taxes.'
         ]
       },
@@ -247,7 +280,7 @@ export const docs = {
       {
         title: 'Suspension and ending',
         paragraphs: [
-          'We may suspend or close a shop that breaks these terms, sells prohibited or fake goods, cheats customers or DUZA, or receives repeated serious complaints. You may close your shop at any time. We will pay what you have legitimately earned, minus any refunds or amounts you owe.'
+          'We may suspend or close a shop that breaks these terms, sells prohibited or fake goods, cheats customers or DUZA, or receives repeated serious complaints. You may close your shop at any time by contacting DUZA through Help & Support, so that orders and money can be settled first. We will pay what you have legitimately earned, minus any refunds or amounts you owe.'
         ]
       },
       {
@@ -273,7 +306,8 @@ export const docs = {
       'We collect what we need to run your account, orders, deliveries and payments.',
       'Shops see your name, phone and delivery address for your orders. Riders see them only while your delivery is in progress. Riders never see your delivery code.',
       'We never see or store your card details. Your payment partner handles them.',
-      'You can ask to see, correct or delete your information, and you can complain to Nigeria\'s data protection regulator.'
+      'Phone alerts are your choice. You can turn them off at any time.',
+      'You can download your data and delete your account yourself in Account Settings, and you can complain to Nigeria\'s data protection regulator.'
     ],
     sections: [
       {
@@ -285,14 +319,16 @@ export const docs = {
       {
         title: 'What we collect',
         bullets: [
-          'Account details: your email address and password (stored securely). If you sign in with Google, we receive your name and email address from Google, and never your Google password.',,
+          'Account details: your email address and password (stored securely). If you sign in with Google, we receive your name and email address from Google, and never your Google password.',
           'Profile details: your name, phone number, delivery address and chosen location (for example, your university).',
           'Shop details, for vendors: shop name, logo, description, phone, WhatsApp and social links, address, and bank account details for payouts.',
           'Orders and payments: what you ordered, amounts, payment references and refund records. Not your full card details.',
           'Deliveries: pickup and delivery addresses, phone numbers, delivery times, rider details, and delivery code attempts.',
           'Messages, reports, reviews and photos that you send or upload.',
-          'Technical information: pages you use and device and browser details, so we can keep DUZA working and secure.',
-          'Phone alerts, if you turn them on: a device address (a code your phone or browser gives us), so we can send you notifications such as order updates and new arrivals. You can turn this off at any time in your phone or browser settings for DUZA.', 
+          'Shops you follow.',
+          'Phone alerts, if you turn them on: a device address (a code your phone or browser gives us), so we can send you notifications such as order updates and new arrivals.',
+          'Waiting list: if you leave your email address on our "coming soon" page, we keep it so we can tell you when DUZA opens.',
+          'Technical information: pages you use and device and browser details, so we can keep DUZA working and secure.'
         ]
       },
       {
@@ -300,10 +336,11 @@ export const docs = {
         bullets: [
           'To run your account, process orders and payments, and arrange delivery (to carry out our agreement with you).',
           'To keep DUZA safe: preventing fraud, fake orders and abuse, and solving disputes (our legitimate interest).',
-          'To contact you about your orders, with notifications inside the app and sometimes by email or phone.',
+          'To contact you about your orders, with notifications inside the app, by email and, if you turned them on, as phone alerts.',
+          'To show shops the sales figures from their own orders, and to email shops a weekly summary (which they can switch off).',
+          'To tell people on our waiting list when DUZA opens.',
           'To meet legal, tax and accounting duties.',
-          'To improve DUZA and, where you agree, to tell you about offers.',
-          'To send you the alerts and emails you ask for, such as order updates, delivery news and new arrivals.',     
+          'To improve DUZA and, where you agree, to tell you about offers.'
         ]
       },
       {
@@ -312,10 +349,11 @@ export const docs = {
           'Shops: your name, phone number and delivery address for orders placed with them.',
           'Riders and logistics partners: pickup and delivery addresses, names and phone numbers, only for deliveries they are assigned, and only while the delivery is in progress. They cannot see your delivery code.',
           'Our payment partner (currently Monnify): to take payments and send refunds.',
+          'Google, if you choose to sign in with Google.',
+          'The notification services of your phone or browser (for example Apple, Google, Microsoft or Mozilla), which carry our alerts to your device.',
+          'Our email service, which sends you messages about your account and orders.',
           'Service providers that host and run DUZA, such as our database and website hosts.',
-          'Authorities, when the law requires it or to protect people from harm.',
-          "The notification services of your phone or browser (for example Apple, Google, Microsoft or Mozilla), which carry our alerts to your device.",
-          'Our email service, which sends you messages about your account and orders.'          
+          'Authorities, when the law requires it or to protect people from harm.'
         ],
         paragraphs: ['We do not sell your personal information.']
       },
@@ -326,9 +364,18 @@ export const docs = {
         ]
       },
       {
+        title: 'Notifications and emails',
+        paragraphs: [
+          'Order, delivery, message and refund notifications are part of the service. Phone alerts are optional. You can turn them on or off in DUZA, and in your phone or browser settings, and when you log out of DUZA on a phone, that phone stops getting your alerts.',
+          'We send news or offers only if you agree to them. Shops can switch off their weekly summary email in Store Settings, or with the unsubscribe link in the email. The one-time email to people on the waiting list tells them that DUZA is open.'
+        ]
+      },
+      {
         title: 'How long we keep it',
         paragraphs: [
-          'We keep your information while your account is active. After that we keep what the law requires, such as financial and order records, and what we need to handle disputes and prevent fraud. After that, we delete or anonymise it.'
+          'We keep your information while your account is active. After that we keep what the law requires, such as financial and order records, and what we need to handle disputes and prevent fraud. After that, we delete or anonymise it.',
+          'If you delete your account, we remove your login, profile, saved addresses, messages with shops, follows, notifications and phone alert addresses. We keep order and payment records, with your name, phone number and delivery address removed, and reviews without your name, for as long as the law requires.',
+          'Waiting list emails are kept until we have told you that DUZA is open, or until you ask us to remove yours.'
         ]
       },
       {
@@ -341,9 +388,9 @@ export const docs = {
         title: 'Your rights',
         paragraphs: ['You can ask us to:'],
         bullets: [
-          'show you the information we hold about you',
+          'show you the information we hold about you. You can also download it yourself in Account Settings',
           'correct information that is wrong',
-          'delete your information, where we are not required to keep it',
+          'delete your information, where we are not required to keep it. You can delete your account yourself in Account Settings',
           'limit or stop certain uses of your information, or move it to another service',
           'stop contacting you for marketing'
         ],
@@ -358,7 +405,7 @@ export const docs = {
       {
         title: 'Cookies and browser storage',
         paragraphs: [
-          'We use your browser\'s storage to keep you logged in, remember your cart and choices (such as light or dark mode and your guide progress), and keep DUZA working. We do not use advertising trackers at the moment.'
+          'We use your browser\'s storage to keep you logged in, remember your cart, your recent searches and your choices (such as light or dark mode and your guide progress), and keep DUZA working. If you add DUZA to your phone\'s home screen, your phone also stores the app\'s files so it opens quickly. We do not use advertising trackers at the moment.'
         ]
       },
       {
@@ -381,7 +428,7 @@ export const docs = {
       'You can cancel while an order is pending, and you get a full refund.',
       'Delivery is by DUZA riders, with a delivery code. Big items may be delivered by the shop.',
       'After delivery you have 24 hours to confirm or report a problem. You can ask for a refund on each product separately for 7 days after delivery.',
-      'Refunds go back to the way you paid.'
+      'Refunds go back to the way you paid, where that is possible.'
     ],
     sections: [
       {
@@ -447,7 +494,7 @@ export const docs = {
       {
         title: 'How refunds are paid',
         paragraphs: [
-          'Refunds go back to the way you paid, through our payment partner. How long it takes to reach you depends on your bank and the payment partner, and is usually a few working days. Very small refunds may be handled differently if the payment partner cannot process them.'
+          'Refunds normally go back to the way you paid, through our payment partner. How long it takes to reach you depends on your bank and the payment partner, and is usually a few working days. If a refund cannot be sent back the way you paid (for example, a very small amount, or a payment method that cannot be refunded), we will agree another way with you, such as a bank transfer.'
         ]
       },
       {

@@ -16,6 +16,8 @@ import { Poppins } from 'next/font/google'
 import ServiceWorkerRegister from "../components/ServiceWorkerRegister";
 import InstallPrompt from "../components/InstallPrompt";
 import PushPrompt from "./PushPrompt"
+import AccessGate from './AccessGate'
+import SplashSkip from './SplashSkip'
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -48,6 +50,7 @@ return (
     className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable} h-full antialiased`}
   >
       <body className="min-h-full flex flex-col">
+        <SplashSkip />  
         <Navbar />
         <SetupGate />
         <Script id="theme-init" strategy="beforeInteractive">
@@ -59,7 +62,7 @@ return (
         <SmoothNav />
         <GuideTour />
         <ShoppingQuestion />
-        <main className="dz-main">{children}</main>
+        <main className="dz-main"><AccessGate>{children}</AccessGate></main>
         <SiteFooter />
         <ServiceWorkerRegister />
         <InstallPrompt />

@@ -34,7 +34,7 @@ export async function POST(req) {
   const { data: partner } = await admin.from('logistics_partners').select('id').eq('id', partnerId).maybeSingle()
   if (!partner) return fail('That logistics company was not found.')
 
-  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true })
+  const created = await admin.auth.admin.createUser({ email, password, email_confirm: true,app_metadata: { created_by_duza: true } })
   if (created.error || !created.data || !created.data.user) {
     return fail((created.error && created.error.message) || 'Could not create the rider\'s login.')
   }

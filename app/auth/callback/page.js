@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '../../../lib/supabaseClient'
 import { BECOME_VENDOR_PATH } from '../../setupStatus'
-
+import { getSwitches, roleOf } from '../../access'
 function friendly(text) {
   const t = String(text || '').toLowerCase()
   if (t.includes('expired') || t.includes('invalid')) return 'This link has expired or was already used. Please log in, or ask for a new link.'
@@ -79,6 +79,12 @@ export default function AuthCallback() {
         localStorage.setItem('duzaHasAccount', '1')
       } catch (e) {}
       window.history.replaceState({}, '', '/auth/callback')
+            const sw = await getSwitches(true)
+      const claimed = query.get('role') === 'vendor' ? 'vendor' : await roleOf(session.user.id)
+      if ((claimed === 'customer' && !sw.login_customers) || (claimed === 'vendor' && !sw.login_vendors)) {
+        await supabase.auth.signOut()
+        return stop(claimed === 'customer' ? 'Your email is confirmed. DUZA is opening to shops first, so customers can log in soon.' : 'Shop log in is paused for a short while. Please try again later.')
+      }
 
       if (type === 'recovery' || next === '/reset-password') {
         router.replace('/reset-password')

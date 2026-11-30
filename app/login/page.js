@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '../../lib/supabaseClient'
 import { playSound } from '../sounds'
+import { getSwitches, roleOf } from '../access'
 
 function Icon({ name }) {
   const common = {
@@ -76,6 +77,7 @@ export default function LoginPage() {
   const [rememberEmail, setRememberEmail] = useState(false)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [sw, setSw] = useState(null)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -88,6 +90,11 @@ export default function LoginPage() {
       setRememberEmail(true)
       setMode('login')
     }
+    getSwitches().then((s) => {
+      setSw(s)
+      const rp = new URLSearchParams(window.location.search).get('role')
+      if (!rp && !s.signup_customers) setRole('vendor')
+    }) 
   }, [])
 
   function saveRememberedEmail(value) {
@@ -123,6 +130,10 @@ export default function LoginPage() {
 
   function handleSignUp() {
     setMessage('')
+      if (sw && ((role === 'customer' && !sw.signup_customers) || (role === 'vendor' && !sw.signup_vendors))) {
+      setMessage(role === 'customer' ? 'Customer sign-up opens soon. DUZA is launching with shops first.' : 'New shop registration is paused for now. Please try again later.')
+      return
+    }
     const cleanEmail = email.trim().toLowerCase()
     if (!cleanEmail || !cleanEmail.includes('@')) {
       setMessage('Please enter a valid email address.')
@@ -154,6 +165,19 @@ export default function LoginPage() {
     if (error || !signInData?.user) {
       setBusy(false)
       setMessage(friendlyError(error ? error.message : 'Could not log in.'))
+      return
+    }
+        const switches = await getSwitches(true)
+    let who = await roleOf(signInData.user.id)
+    if (who === 'customer' && role === 'vendor') who = 'vendor' // a new shop owner who has not finished registering yet
+    if ((who === 'customer' && !switches.login_customers) || (who === 'vendor' && !switches.login_vendors)) {
+      await supabase.auth.signOut()
+      setBusy(false)
+      setMessage(
+        who === 'customer'
+          ? 'DUZA is opening to shops first, so customer log in is closed for now. ' + (switches.opening_note || 'We will announce the opening soon.')
+          : 'Shop log in is paused for a short while. Please try again later.'
+      )
       return
     }
     saveRememberedEmail(cleanEmail)
@@ -233,13 +257,29 @@ export default function LoginPage() {
             )}
           </div>
           <div className="auth-seg">
-            <button type="button" className={role === 'customer' ? 'on' : ''} onClick={() => setRole('customer')}>
-              <Icon name="user" /> Customer
+            <button
+              type="button"
+              className={(role === 'customer' ? 'on' : '') + (sw && (mode === 'signup' ? !sw.signup_customers : !sw.login_customers) ? ' locked' : '')}
+              onClick={() => {
+                if (sw && (mode === 'signup' ? !sw.signup_customers : !sw.login_customers)) {
+                  setRole('vendor')
+                  setMessage(mode === 'signup' ? 'Customer registration is coming soon. Shops can join now.' : 'Customer log in is coming soon. Shops can log in now.')
+                  return
+                }
+                setRole('customer')
+              }}
+            >
+              <Icon name="user" /> Customer{sw && (mode === 'signup' ? !sw.signup_customers : !sw.login_customers) ? ' 🔒' : ''}
             </button>
             <button type="button" className={role === 'vendor' ? 'on' : ''} onClick={() => setRole('vendor')}>
               <Icon name="store" /> Vendor
             </button>
           </div>
+                  {sw && mode === 'signup' && ((role === 'customer' && !sw.signup_customers) || (role === 'vendor' && !sw.signup_vendors)) && (
+            <p className="auth-closed">
+              {role === 'customer' ? 'Customer sign-up opens soon. DUZA is launching with shops first. Shop owners can join now.' : 'New shop registration is paused for now.'}
+            </p>
+          )}  
 
           <h1>{mode === 'signup' ? 'Create your account' : 'Welcome back'}</h1>
           <p className="auth-lead">
@@ -322,15 +362,17 @@ export default function LoginPage() {
             <button type="button" className="auth-btn" onClick={handleLogin} disabled={busy}>
               {busy ? 'Logging in...' : 'Log In'}
             </button>
-          )}
+                  )}
+        {(!sw || (sw.signup_customers && sw.signup_vendors)) && (
+          <>
+            <div className="auth-or"><span>or continue with</span></div>
 
-          <div className="auth-or"><span>or continue with</span></div>
-
-          <button type="button" className="auth-ghost" onClick={handleGoogle}>
-            <span className="g-mark">G</span> Continue with Google
-          </button>
-
-          {message && <p className="auth-msg">{message}</p>}
+            <button type="button" className="auth-ghost" onClick={handleGoogle}>
+              <span className="g-mark">G</span> Continue with Google
+            </button>
+          </>
+        )}
+   {message && <p className="auth-msg">{message}</p>}
 
           <div className="auth-links">
             <p>

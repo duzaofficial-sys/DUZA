@@ -34,84 +34,100 @@ const css = `
 .sf * { box-sizing: border-box; }
 .sf a { color: inherit; }
 .sf-announce { text-align: center; padding: 9px 14px; font-size: 14px; font-weight: 600; background: var(--a); color: var(--ona); }
-.sf-wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
-.sf-back { display: inline-flex; align-items: center; gap: 8px; padding: 12px 0; font-size: 14px; font-weight: 600; color: var(--head); text-decoration: none; }
-.sf-banner { position: relative; height: 190px; border-radius: 22px; overflow: hidden; background-size: cover; background-position: center; }
-.sf-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.28) 100%); }
-.sf-head { position: relative; display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; padding: 0 6px; margin-top: -46px; }
-.sf-logo { flex-shrink: 0; width: 104px; height: 104px; border-radius: 50%; border: 5px solid var(--bg); background-color: var(--p); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 40px; box-shadow: 0 10px 24px rgba(0,0,0,0.22); }
-.sf-head-main { flex: 1; min-width: 240px; padding-top: 52px; }
-.sf-name { margin: 0; font-size: clamp(24px, 4vw, 34px); font-weight: 800; color: var(--head); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; line-height: 1.15; }
-.sf-badge { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #2E7D32; color: #fff; font-size: 14px; font-weight: 800; }
-.sf-tag { margin: 2px 0 0; color: var(--a); font-weight: 600; }
-.sf-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 6px 0 4px; font-size: 14px; color: var(--mut); }
+.sf-wrap { max-width: 1120px; margin: 0 auto; padding: 0 12px; }
+.sf-back { display: inline-flex; align-items: center; gap: 8px; padding: 10px 2px; font-size: 14px; font-weight: 600; color: var(--head); text-decoration: none; }
+
+/* Every section is a card */
+.sf-box { background: var(--card); border: 1px solid var(--bd); border-radius: 24px; box-shadow: 0 10px 28px rgba(15,23,42,0.09); margin-top: 14px; }
+.sf-pad { padding: 16px; }
+
+/* Header card */
+.sf-top { margin-top: 2px; overflow: hidden; }
+.sf-banner { height: 150px; background-size: cover; background-position: center; }
+.sf-goldline { height: 5px; background: linear-gradient(90deg, var(--a), #F1D36B 50%, var(--a)); }
+.sf-top-body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 18px; padding: 0 18px 18px; align-items: start; }
+.sf-logo { margin-top: -46px; width: 92px; height: 92px; border-radius: 50%; border: 4px solid var(--card); background-color: var(--p); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 34px; box-shadow: 0 0 0 3px var(--a), 0 8px 20px rgba(0,0,0,0.2); }
+.sf-id { padding-top: 10px; min-width: 0; }
+.sf-name { margin: 0; font-size: clamp(20px, 5vw, 30px); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--head); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; line-height: 1.15; }
+.sf-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #2E7D32; color: #fff; font-size: 13px; font-weight: 800; }
+.sf-tag { margin: 2px 0 0; color: var(--a); font-weight: 600; font-size: 14px; }
+.sf-meta { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin: 6px 0 2px; font-size: 13px; color: var(--mut); }
 .sf-meta strong { color: var(--txt); }
-.sf-desc { margin: 4px 0 10px; font-size: 14px; line-height: 1.6; color: var(--txt); white-space: pre-line; max-width: 640px; }
-.sf-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-.sf-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; text-decoration: none; background: var(--card); border: 1px solid var(--bd); color: var(--txt); }
-.sf-actions { display: flex; gap: 10px; padding-top: 52px; flex-wrap: wrap; }
-.sf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; text-decoration: none; border: 1.5px solid var(--p); background: transparent; color: var(--head); }
-.sf-btn.solid { background: var(--p); color: var(--onp); }
-.sf-btn.on { background: var(--p); color: var(--onp); }
-.sf-note { margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; font-size: 14px; background: var(--card); border: 1px solid var(--bd); border-left: 4px solid var(--a); display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
-.sf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 20px 0 8px; border-radius: 20px; background: var(--card); border: 1px solid var(--bd); overflow: hidden; }
-.sf-stat { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-right: 1px solid var(--bd); }
-.sf-stat:last-child { border-right: none; }
-.sf-stat .ico { width: 42px; height: 42px; border-radius: 13px; background: var(--p); color: var(--onp); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-.sf-stat strong { display: block; font-size: 18px; color: var(--head); line-height: 1.2; }
-.sf-stat span { font-size: 12.5px; color: var(--mut); }
-.sf-cats { display: flex; gap: 10px; overflow-x: auto; padding: 14px 2px 6px; scrollbar-width: none; }
+.sf-desc { margin: 6px 0 10px; font-size: 13.5px; line-height: 1.55; color: var(--txt); white-space: pre-line; max-width: 640px; }
+.sf-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.sf-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; text-decoration: none; background: var(--bg); border: 1px solid var(--bd); color: var(--txt); }
+.sf-actions { display: flex; gap: 8px; padding-top: 10px; }
+.sf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; text-decoration: none; border: 1.5px solid var(--p); background: transparent; color: var(--head); }
+.sf-btn.solid, .sf-btn.on { background: var(--p); color: var(--onp); }
+.sf-note { display: flex; gap: 10px; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 11px 16px; font-size: 14px; border-left: 4px solid var(--a); }
+
+/* The four facts, always on one line */
+.sf-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 10px; overflow-x: auto; scrollbar-width: none; }
+.sf-stats::-webkit-scrollbar { display: none; }
+.sf-stat { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; padding: 9px 4px; border-radius: 16px; background: var(--bg); min-width: 0; }
+.sf-stat .ico { width: 28px; height: 28px; border-radius: 50%; background: var(--p); color: var(--onp); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.sf-stat strong { display: block; max-width: 100%; font-size: 14.5px; font-weight: 800; color: var(--head); line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sf-stat span.l { font-size: 10.5px; color: var(--mut); line-height: 1.1; }
+
+/* Categories */
+.sf-catbox { padding: 10px 12px; }
+.sf-cats { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .sf-cats::-webkit-scrollbar { display: none; }
-.sf-cat { flex-shrink: 0; padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--bd); background: var(--card); color: var(--txt); font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
-.sf-cat.on { background: var(--p); color: var(--onp); border-color: var(--p); }
-.sf-sec { margin-top: 30px; }
-.sf-sec-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-.sf-sec-head h2 { margin: 0; font-size: clamp(20px, 3.4vw, 26px); font-weight: 800; color: var(--head); display: flex; align-items: center; gap: 10px; }
-.sf-viewall { font-size: 14px; font-weight: 600; color: var(--head); cursor: pointer; background: none; border: none; font-family: inherit; }
-.sf-tools { display: flex; gap: 10px; flex-wrap: wrap; flex: 1; justify-content: flex-end; }
-.sf-input { height: 42px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--bd); background: var(--card); color: var(--txt); font-size: 14px; font-family: inherit; min-width: 0; }
+.sf-cat { flex-shrink: 0; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--bd); background: var(--bg); color: var(--txt); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.sf-cat.on { background: var(--p); color: var(--onp); border-color: var(--p); box-shadow: 0 0 0 2px var(--a); }
+
+/* Sections */
+.sf-sec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.sf-sec-head h2 { margin: 0; font-size: clamp(17px, 3.4vw, 22px); font-weight: 800; color: var(--head); display: flex; align-items: center; gap: 10px; }
+.sf-sec-head h2::before { content: ''; width: 5px; height: 22px; border-radius: 3px; background: var(--a); }
+.sf-viewall { font-size: 13px; font-weight: 600; color: var(--head); cursor: pointer; background: none; border: none; font-family: inherit; }
+.sf-tools { display: flex; gap: 8px; flex: 1; justify-content: flex-end; min-width: 0; }
+.sf-input { height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--bd); background: var(--bg); color: var(--txt); font-size: 13.5px; font-family: inherit; min-width: 0; }
 .sf-input:focus { outline: none; border-color: var(--p); }
-.sf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; }
-.sf-card { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--bd); border-radius: 18px; overflow: hidden; box-shadow: 0 4px 14px rgba(15,23,42,0.06); }
-.sf-img { position: relative; display: block; aspect-ratio: 1 / 1; background-color: var(--bd); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 46px; }
-.sf-tagpill { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--p); color: var(--onp); }
+
+/* Product cards, smaller */
+.sf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.sf-card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--bd); border-radius: 18px; overflow: hidden; box-shadow: 0 4px 14px rgba(15,23,42,0.07); transition: transform 0.15s, border-color 0.15s; }
+.sf-card:hover { transform: translateY(-2px); border-color: var(--a); }
+.sf-img { position: relative; aspect-ratio: 1 / 1; background-color: var(--bg); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-size: 38px; }
+.sf-tagpill { position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--p); color: var(--onp); }
 .sf-tagpill.gold { background: var(--a); color: var(--ona); }
-.sf-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.sf-pname { margin: 0; font-size: 13.5px; font-weight: 700; line-height: 1.25; text-transform: uppercase; letter-spacing: 0.2px; }
+.sf-body { padding: 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.sf-pname { margin: 0; font-size: 12.5px; font-weight: 700; line-height: 1.25; text-transform: uppercase; letter-spacing: 0.2px; }
 .sf-pname a { color: var(--head); text-decoration: none; }
-.sf-priceline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.sf-price { font-size: 18px; font-weight: 800; color: var(--price); }
-.sf-old { font-size: 12.5px; color: var(--mut); text-decoration: line-through; }
-.sf-off { padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--a); color: var(--ona); }
-.sf-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--mut); }
+.sf-priceline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sf-price { font-size: 16px; font-weight: 800; color: var(--price); }
+.sf-old { font-size: 11.5px; color: var(--mut); text-decoration: line-through; }
+.sf-off { padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: var(--a); color: var(--ona); }
+.sf-sub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; color: var(--mut); }
 .sf-ok { color: #2E7D32; font-weight: 600; }
 .sf-low { color: #b45309; font-weight: 600; }
 .sf-out { color: #b91c1c; font-weight: 600; }
-.sf-add { margin-top: auto; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: 999px; border: none; background: var(--p); color: var(--onp); font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit; text-decoration: none; }
+.sf-add { margin-top: auto; width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; border-radius: 999px; border: none; background: var(--p); color: var(--onp); font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit; text-decoration: none; }
 .sf-add:disabled { opacity: 0.5; cursor: not-allowed; }
-.sf-empty { text-align: center; padding: 30px; border-radius: 18px; background: var(--card); border: 1px solid var(--bd); color: var(--mut); }
-.sf-more { display: block; margin: 20px auto 0; }
-.sf-foot { margin-top: 44px; background: var(--p); color: var(--onp); border-top: 4px solid var(--a); }
-.sf-foot-in { max-width: 1120px; margin: 0 auto; padding: 22px 16px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.sf-foot-brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.sf-foot-logo { font-size: 24px; font-weight: 800; letter-spacing: 1px; color: var(--a); padding-right: 16px; border-right: 1px solid rgba(255,255,255,0.35); }
-.sf-foot strong { display: block; font-size: 16px; }
-.sf-foot span.t { font-size: 13px; opacity: 0.85; }
+.sf-empty { text-align: center; padding: 26px; border-radius: 16px; background: var(--bg); color: var(--mut); }
+.sf-more { display: flex; margin: 16px auto 0; }
+
+/* Footer: dark green with rounded top */
+.sf-foot { margin-top: 26px; background: linear-gradient(135deg, var(--p) 0%, #0a2820 100%); border-top: 4px solid var(--a); border-radius: 26px 26px 0 0; color: #fff; }
+.sf-foot-in { max-width: 1120px; margin: 0 auto; padding: 20px 16px 10px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.sf-foot-brand { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.sf-foot-logo { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: var(--a); padding-right: 14px; border-right: 1px solid rgba(255,255,255,0.35); }
+.sf-foot strong { display: block; font-size: 15px; }
+.sf-foot .t { font-size: 12.5px; opacity: 0.85; }
 .sf-foot .sf-btn { border-color: var(--a); color: var(--a); }
-.sf-foot-links { max-width: 1120px; margin: 0 auto; padding: 0 16px 16px; font-size: 12.5px; opacity: 0.85; display: flex; gap: 14px; flex-wrap: wrap; }
+.sf-foot-links { max-width: 1120px; margin: 0 auto; padding: 0 16px 14px; font-size: 12px; opacity: 0.85; display: flex; gap: 14px; flex-wrap: wrap; }
 .sf-foot-links a { color: inherit; }
+
 @media (max-width: 700px) {
-  .sf-banner { height: 140px; border-radius: 18px; }
-  .sf-head { margin-top: -40px; gap: 12px; }
-  .sf-logo { width: 84px; height: 84px; font-size: 32px; }
-  .sf-head-main { padding-top: 44px; }
-  .sf-actions { padding-top: 0; width: 100%; }
+  .sf-banner { height: 118px; }
+  .sf-top-body { grid-template-columns: auto minmax(0, 1fr); padding: 0 14px 14px; }
+  .sf-logo { width: 76px; height: 76px; margin-top: -38px; font-size: 28px; }
+  .sf-actions { grid-column: 1 / -1; padding-top: 4px; }
   .sf-actions .sf-btn { flex: 1; }
-  .sf-stat { padding: 12px; border-right: none; border-bottom: 1px solid var(--bd); }
-  .sf-stat:last-child { border-bottom: none; }
   .sf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .sf-tools { justify-content: stretch; width: 100%; }
-  .sf-tools .sf-input { flex: 1; }
+  .sf-tools { width: 100%; justify-content: stretch; }
+  .sf-tools .sf-input:first-child { flex: 1; }
   .sf-foot-logo { border-right: none; padding-right: 0; }
 }
 `
@@ -166,7 +182,7 @@ export default function PublicStore() {
       }
       setRatings(map)
       setStats(statRes.data || null)
-      // Shown only when the database says DUZA approved the shop. If this cannot be read, no badge appears.
+      // Shown only when the database says DUZA approved the shop
       if (!approvedRes.error && approvedRes.data && approvedRes.data.is_approved === true) setApproved(true)
 
       const { data: count } = await supabase.rpc('shop_followers', { p_vendor: vendorId })
@@ -272,43 +288,24 @@ export default function PublicStore() {
     setTimeout(() => setShareNote(''), 2000)
   }
 
-async function toggleSaved() {
-  if (!loggedIn) {
-    goLogin()
-    return
-  }
-
-  const { data: userData, error: userError } = await supabase.auth.getUser()
-  const user = userData?.user
-  if (userError || !user) {
-    goLogin()
-    return
-  }
-
-  if (saved) {
-    const { error } = await supabase
-      .from('shop_follows')
-      .delete()
-      .eq('vendor_id', vendorId)
-      .eq('user_id', user.id)
-    if (error) {
-      showToast('Could not unfollow this shop. Please try again.', false)
+  async function toggleSaved() {
+    const { data: userData } = await supabase.auth.getUser()
+    if (!userData?.user) {
+      goLogin()
       return
     }
-    setSaved(false)
-    setFollowers((count) => Math.max(0, count - 1))
-  } else {
-    const { error } = await supabase
-      .from('shop_follows')
-      .insert({ vendor_id: vendorId, user_id: user.id })
-    if (error) {
-      showToast('Could not follow this shop. Please try again.', false)
-      return
+    if (saved) {
+      await supabase.from('shop_follows').delete().eq('vendor_id', vendorId).eq('user_id', userData.user.id)
+      setSaved(false)
+      setFollowers((n) => Math.max(0, n - 1))
+    } else {
+      const { error } = await supabase.from('shop_follows').insert({ vendor_id: vendorId, user_id: userData.user.id })
+      if (error) return
+      setSaved(true)
+      setFollowers((n) => n + 1)
+      if ('Notification' in window && Notification.permission === 'default') window.dispatchEvent(new Event('duza-push-open'))
     }
-    setSaved(true)
-    setFollowers((count) => count + 1)
   }
-}
 
   if (loading) return <PageLoader label="Opening the store" />
 
@@ -384,98 +381,107 @@ async function toggleSaved() {
       <div className="sf-wrap">
         <a href="/store" className="sf-back">← Back to marketplace</a>
 
-        <div
-          className="sf-banner"
-          style={{
-            backgroundImage: vendor.banner_url ? 'url(' + vendor.banner_url + ')' : 'linear-gradient(135deg, ' + theme.primary + ' 0%, ' + theme.primary + ' 55%, ' + theme.accent + ' 160%)'
-          }}
-        />
-
-        <div className="sf-head">
-          <div className="sf-logo" style={vendor.logo_url ? { backgroundImage: 'url(' + vendor.logo_url + ')' } : undefined}>
-            {!vendor.logo_url && '🏪'}
-          </div>
-
-          <div className="sf-head-main">
-            <h1 className="sf-name">
-              {vendor.name}
-              {approved && <span className="sf-badge" title="Approved by DUZA" aria-label="Approved by DUZA">✓</span>}
-            </h1>
-            {theme.tagline && <p className="sf-tag">{theme.tagline}</p>}
-            <div className="sf-meta">
-              {theme.showRating && (
-                <span>
-                  {rating ? (
-                    <>⭐ <strong>{rating.toFixed(1)}</strong> ({reviewCount} review{reviewCount === 1 ? '' : 's'})</>
-                  ) : (
-                    <>New shop · rated after 3 reviews</>
-                  )}
-                </span>
-              )}
-              {vendor.university && <span>📍 {vendor.university}</span>}
-              {vendor.business_category && <span>🏷️ {vendor.business_category}</span>}
+        {/* Header card */}
+        <section className="sf-box sf-top">
+          <div
+            className="sf-banner"
+            style={{
+              backgroundImage: vendor.banner_url
+                ? 'url(' + vendor.banner_url + ')'
+                : 'linear-gradient(135deg, ' + theme.primary + ' 0%, ' + theme.primary + ' 55%, ' + theme.accent + ' 170%)'
+            }}
+          />
+          <div className="sf-goldline" />
+          <div className="sf-top-body">
+            <div className="sf-logo" style={vendor.logo_url ? { backgroundImage: 'url(' + vendor.logo_url + ')' } : undefined}>
+              {!vendor.logo_url && '🏪'}
             </div>
-            {vendor.description && <p className="sf-desc">{vendor.description}</p>}
-            <div className="sf-chips">
-              {vendor.offers_pickup && <span className="sf-chip">🏪 Pickup</span>}
-              {vendor.offers_delivery && <span className="sf-chip">🛵 Delivery{estimate ? ' · ' + estimate : ''}</span>}
-              {theme.showHours && vendor.opening_hours && <span className="sf-chip">🕒 {vendor.opening_hours}</span>}
-              {theme.showSocials && wa && <a className="sf-chip" href={wa} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
-              {theme.showSocials && ig && <a className="sf-chip" href={ig} target="_blank" rel="noreferrer">📸 Instagram</a>}
-              {theme.showSocials && tt && <a className="sf-chip" href={tt} target="_blank" rel="noreferrer">🎵 TikTok</a>}
+
+            <div className="sf-id">
+              <h1 className="sf-name">
+                {vendor.name}
+                {approved && <span className="sf-badge" title="Approved by DUZA" aria-label="Approved by DUZA">✓</span>}
+              </h1>
+              {theme.tagline && <p className="sf-tag">{theme.tagline}</p>}
+              <div className="sf-meta">
+                {theme.showRating && (
+                  <span>
+                    {rating ? (
+                      <>⭐ <strong>{rating.toFixed(1)}</strong> ({reviewCount} review{reviewCount === 1 ? '' : 's'})</>
+                    ) : (
+                      <>New shop · rated after 3 reviews</>
+                    )}
+                  </span>
+                )}
+                {vendor.university && <span>📍 {vendor.university}</span>}
+                {vendor.business_category && <span>🏷️ {vendor.business_category}</span>}
+              </div>
+              {vendor.description && <p className="sf-desc">{vendor.description}</p>}
+              <div className="sf-chips">
+                {vendor.offers_pickup && <span className="sf-chip">🏪 Pickup</span>}
+                {vendor.offers_delivery && <span className="sf-chip">🛵 Delivery{estimate ? ' · ' + estimate : ''}</span>}
+                {theme.showHours && vendor.opening_hours && <span className="sf-chip">🕒 {vendor.opening_hours}</span>}
+                {theme.showSocials && wa && <a className="sf-chip" href={wa} target="_blank" rel="noreferrer">💬 WhatsApp</a>}
+                {theme.showSocials && ig && <a className="sf-chip" href={ig} target="_blank" rel="noreferrer">📸 Instagram</a>}
+                {theme.showSocials && tt && <a className="sf-chip" href={tt} target="_blank" rel="noreferrer">🎵 TikTok</a>}
+              </div>
+            </div>
+
+            <div className="sf-actions">
+              <button className="sf-btn" onClick={shareStore}>↗ {shareNote || 'Share Store'}</button>
+              <button className={'sf-btn' + (saved ? ' on' : '')} onClick={toggleSaved}>
+                {saved ? '♥ Following' : '♡ Follow'}
+              </button>
             </div>
           </div>
-
-          <div className="sf-actions">
-            <button className={'sf-btn' + (saved ? ' on' : '')} onClick={toggleSaved}>
-              {saved ? '♥ Following' : '♡ Follow'}
-            </button>
-          </div>
-        </div>
+        </section>
 
         {!loggedIn && (
-          <div className="sf-note">
+          <section className="sf-box sf-note">
             <span>Browse freely. Log in or sign up when you are ready to order from {vendor.name}.</span>
             <button className="sf-btn solid" style={{ padding: '7px 16px', fontSize: 13 }} onClick={goLogin}>Log in / Sign up</button>
-          </div>
+          </section>
         )}
 
-        <div className="sf-stats">
-          <div className="sf-stat"><div className="ico">📦</div><div><strong>{items.length}</strong><span>Product{items.length === 1 ? '' : 's'}</span></div></div>
-          {followers > 0 && <div className="sf-stat"><div className="ico">♥</div><div><strong>{followers}</strong><span>Follower{followers === 1 ? '' : 's'}</span></div></div>}  
-          <div className="sf-stat"><div className="ico">⭐</div><div><strong>{rating ? rating.toFixed(1) : 'New'}</strong><span>{rating ? 'Rating' : 'Not rated yet'}</span></div></div>
-          {vendor.university && <div className="sf-stat"><div className="ico">📍</div><div><strong>{vendor.university}</strong><span>Location</span></div></div>}
-          {completedOrders !== null && <div className="sf-stat"><div className="ico">✅</div><div><strong>{completedOrders}</strong><span>Completed orders</span></div></div>}
-        </div>
+        {/* The facts, on one line */}
+        <section className="sf-box sf-stats">
+          <div className="sf-stat"><div className="ico">📦</div><strong>{items.length}</strong><span className="l">Product{items.length === 1 ? '' : 's'}</span></div>
+          <div className="sf-stat"><div className="ico">⭐</div><strong>{rating ? rating.toFixed(1) : 'New'}</strong><span className="l">{rating ? 'Rating' : 'Not rated'}</span></div>
+          {vendor.university && <div className="sf-stat"><div className="ico">📍</div><strong>{vendor.university}</strong><span className="l">Location</span></div>}
+          {completedOrders !== null && <div className="sf-stat"><div className="ico">✅</div><strong>{completedOrders}</strong><span className="l">Completed</span></div>}
+          {followers > 0 && <div className="sf-stat"><div className="ico">♥</div><strong>{followers}</strong><span className="l">Follower{followers === 1 ? '' : 's'}</span></div>}
+        </section>
 
         {categoryList.length > 0 && (
-          <div className="sf-cats">
-            <button className={'sf-cat' + (!category ? ' on' : '')} onClick={() => { setCategory(''); setVisible(12) }}>All Products</button>
-            {categoryList.map((c) => (
-              <button key={c.name} className={'sf-cat' + (category === c.name ? ' on' : '')} onClick={() => { setCategory(c.name); setVisible(12) }}>
-                {c.name} ({c.count})
-              </button>
-            ))}
-          </div>
+          <section className="sf-box sf-catbox">
+            <div className="sf-cats">
+              <button className={'sf-cat' + (!category ? ' on' : '')} onClick={() => { setCategory(''); setVisible(12) }}>All Products</button>
+              {categoryList.map((c) => (
+                <button key={c.name} className={'sf-cat' + (category === c.name ? ' on' : '')} onClick={() => { setCategory(c.name); setVisible(12) }}>
+                  {c.name} ({c.count})
+                </button>
+              ))}
+            </div>
+          </section>
         )}
 
         {featured.length > 0 && !search && !category && (
-          <section className="sf-sec">
+          <section className="sf-box sf-pad">
             <div className="sf-sec-head">
-              <h2>⭐ Featured Products</h2>
+              <h2>Featured Products</h2>
               <button className="sf-viewall" onClick={() => document.getElementById('sf-all')?.scrollIntoView({ behavior: 'smooth' })}>View All →</button>
             </div>
             <div className="sf-grid">{featured.map((p) => card(p, true))}</div>
           </section>
         )}
 
-        <section className="sf-sec" id="sf-all" style={{ scrollMarginTop: 70 }}>
+        <section className="sf-box sf-pad" id="sf-all" style={{ scrollMarginTop: 70 }}>
           <div className="sf-sec-head">
-            <h2>▦ All Products</h2>
+            <h2>All Products</h2>
             <div className="sf-tools">
               <input
                 className="sf-input"
-                style={{ flex: 1, maxWidth: 320 }}
+                style={{ flex: 1, maxWidth: 300 }}
                 placeholder={'Search in ' + vendor.name + '...'}
                 value={search}
                 onChange={(e) => { setSearch(e.target.value); setVisible(12) }}

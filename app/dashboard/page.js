@@ -17,6 +17,7 @@ import Notifications from './Notifications'
 import PageLoader, { vendorTips } from '../PageLoader'
 import MyPayouts from './MyPayouts'
 import SectionSeen from './SectionSeen'
+import SalesCharts from './SalesCharts'
 
 export default function Dashboard() {
   const router = useRouter()
@@ -217,7 +218,13 @@ async function loadUnreadNotifications(vId) {
       {active === 'reviews' && <Reviews vendorId={vendorId} onReplied={() => loadUnreadReviews(vendorId)} />}
       {active === 'payouts' && <MyPayouts />}
       {active === 'promotions' && <Promotions vendorId={vendorId} />}
-      {active === 'analytics' && <Analytics vendorId={vendorId} />}
+      {active === 'analytics' && (
+  <>
+    <SalesCharts />
+    <Analytics vendorId={vendorId} />
+  </>
+)}
+
       {active === 'notifications' && <Notifications vendorId={vendorId} onRead={() => loadUnreadNotifications(vendorId)} />}
 
       {active === 'help' && (

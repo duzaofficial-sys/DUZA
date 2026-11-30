@@ -43,6 +43,11 @@ import AdminRefunds from './AdminRefunds'
 
 import PushBroadcast from './PushBroadcast'
 
+import AdminSales from './AdminSales'
+
+import AccessSwitches from './AccessSwitches'
+
+
 function naira(value) {
 
   return '₦' + Math.round(Number(value) || 0).toLocaleString()
@@ -670,6 +675,10 @@ export default function Admin() {
       {active === 'refunds' && <AdminRefunds onChange={loadStats} />}
 
       {active === 'push' && <PushBroadcast />}
+
+      {active === 'access' && <AccessSwitches />}
+
+      {active === 'sales' && <AdminSales />}
 
           </AdminLayout>
 

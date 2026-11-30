@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import DeliveryFees from './DeliveryFees'
-
+import HandoverEvidence from '../HandoverEvidence'
 function money(v) {
   return '₦' + Number(v || 0).toLocaleString()
 }
@@ -178,6 +178,7 @@ export default function Logistics({ onChange }) {
                 <strong style={{ color: 'var(--ink)' }}>Order #{d.order_id}</strong>
                 <span className={d.status === 'delivered' ? 'badge badge-green' : 'badge badge-orange'}>{labels[d.status] || d.status}</span>
               </div>
+              <HandoverEvidence orderId={d.order_id} />
               <div style={{ fontSize: 14, marginTop: 8, display: 'grid', gap: 3 }}>
                 <span><span className="text-muted">Pickup: </span>{d.vendor_name || 'Shop'} · {d.pickup_address || 'no address saved'}{d.vendor_phone ? ' · ' + d.vendor_phone : ''}</span>
                 <span><span className="text-muted">Deliver to: </span>{d.customer_name || 'Customer'} · {d.dropoff_address || ''}{d.dropoff_location ? ' · ' + d.dropoff_location : ''}{d.customer_phone ? ' · ' + d.customer_phone : ''}</span>

@@ -3,32 +3,28 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { BECOME_VENDOR_PATH } from './setupStatus'
 
-// Pages with their own full-screen layout, where a footer does not belong
-const HIDE_ON = ['/login', '/terms', '/admin', '/dashboard', '/rider', '/slip', '/checkout', '/auth', '/reset-password', '/shop']
-
 export default function SiteFooter() {
   const pathname = usePathname()
   const [ready, setReady] = useState(false)
 
-  // Every page change starts hidden. The footer only appears once the page has finished loading.
+  // Hidden while the page loads, so it never flashes in the middle of the screen
   useEffect(() => {
     setReady(false)
+    if (pathname !== '/store') return
     let stopped = false
     const started = Date.now()
     let quietSince = 0
-
     function stillLoading() {
       if (document.readyState !== 'complete') return true
       const main = document.querySelector('main')
       if (!main) return false
       if (main.querySelector('[aria-busy="true"], [class*="skeleton" i], [class*="spinner" i], [class*="loader" i], [class*="loading" i]')) return true
-      return (main.innerText || '').trim().length < 40 // an almost empty page is still loading
+      return (main.innerText || '').trim().length < 40
     }
-
     const timer = setInterval(() => {
       if (stopped) return
       if (Date.now() - started > 5000) {
-        setReady(true) // never stay hidden for more than 5 seconds
+        setReady(true)
         clearInterval(timer)
         return
       }
@@ -42,15 +38,13 @@ export default function SiteFooter() {
         clearInterval(timer)
       }
     }, 200)
-
     return () => {
       stopped = true
       clearInterval(timer)
     }
   }, [pathname])
 
-  if (pathname === '/' || HIDE_ON.some((p) => pathname === p || pathname.startsWith(p + '/'))) return null
-  if (!ready) return null
+  if (pathname !== '/store' || !ready) return null
 
   const links = [
     ['Shop', '/store'],
@@ -63,16 +57,15 @@ export default function SiteFooter() {
   return (
     <footer className="dz-foot">
       <style>{`
-        .dz-foot { background: #0B5E1E; border-top: 3px solid #D4AF37; color: #fff; margin-top: auto; }
-        .dz-foot-in { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 6px 24px; flex-wrap: wrap; }
-        .dz-foot-brand { font-weight: 800; font-size: 17px; color: #D4AF37; letter-spacing: 0.5px; }
-        .dz-foot-links { display: flex; flex-wrap: wrap; gap: 4px 18px; flex: 1; justify-content: center; }
+        .dz-foot { margin-top: auto; background: #0A2820; border-top: 3px solid #D4AF37; border-radius: 22px 22px 0 0; color: #fff; }
+        :root[data-theme="dark"] .dz-foot { background: #05110B; }
+        .dz-foot-in { max-width: 1180px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
+        .dz-foot-brand { font-weight: 800; font-size: 18px; color: #D4AF37; letter-spacing: 0.6px; }
+        .dz-foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; flex: 1; justify-content: center; }
         .dz-foot-links a { color: #E6C65C; font-size: 13px; font-weight: 500; text-decoration: none; }
         .dz-foot-links a:hover { color: #fff; text-decoration: underline; }
-        .dz-foot-copy { font-size: 12px; color: rgba(255,255,255,0.78); }
-        @media (max-width: 800px) {
-          .dz-foot-in { flex-direction: column; text-align: center; padding: 12px 16px; }
-        }
+        .dz-foot-copy { font-size: 12px; color: rgba(255,255,255,0.75); }
+        @media (max-width: 800px) { .dz-foot-in { flex-direction: column; text-align: center; padding: 14px 16px; } }
       `}</style>
       <div className="dz-foot-in">
         <span className="dz-foot-brand">DUZA</span>

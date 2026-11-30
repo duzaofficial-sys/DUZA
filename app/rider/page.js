@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '../../lib/supabaseClient'
 import { playSound } from '../sounds'
+import HandoverCheck from './HandoverCheck'
 
 function money(v) {
   return '₦' + Number(v || 0).toLocaleString()
@@ -177,9 +178,12 @@ export default function RiderPage() {
           <p className="text-muted" style={{ fontSize: 13, margin: '10px 0 0' }}>The vendor is still preparing this order. We'll tell you the moment it's ready.</p>
         )}
         {d.status === 'ready_for_pickup' && (
-          <button className="btn" style={{ width: '100%', marginTop: 12, padding: 14 }} disabled={busy === d.id} onClick={() => act(d, 'picked_up')}>
-            ✅ I have picked it up
-          </button>
+          <>
+            <HandoverCheck delivery={d} onChanged={load} />
+            <button className="btn" style={{ width: '100%', marginTop: 12, padding: 14 }} disabled={busy === d.id} onClick={() => act(d, 'picked_up')}>
+              ✅ I have picked it up
+            </button>
+          </>
         )}
         {d.status === 'picked_up' && (
           <div style={{ marginTop: 12 }}>

@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { supabase } from '../../lib/supabaseClient'
+import DataAndPrivacy from './DataAndPrivacy'
 
 export default function AccountSettings() {
   const [email, setEmail] = useState('')
@@ -85,6 +86,7 @@ export default function AccountSettings() {
           {passwordSaving ? 'Saving...' : 'Update Password'}
         </button>
       </div>
+      <DataAndPrivacy />
     </div>
   )
 }

@@ -1941,3 +1941,24 @@ h4 > a[href^="/product/"] {
 /* The page is a column, so the footer always sits at the very bottom */
 body { display: flex; flex-direction: column; min-height: 100dvh; }
 .dz-main { flex: 1 0 auto; width: 100%; min-height: 0 !important; }
+/* ============ Launch gate ============ */
+body.dz-closed .dz-top, body.dz-closed .dz-bottom, body.dz-closed .dz-foot { display: none !important; }
+body.dz-closed.has-bottom-nav { padding-bottom: 0 !important; }
+.dz-gate { display: flex; align-items: center; gap: 12px; margin: 10px 12px 0; padding: 12px 14px; border-radius: 16px; background: var(--gold-tint, #FBF3D5); border: 1px solid #D4AF37; border-left: 5px solid #D4AF37; color: var(--text); font-size: 13.5px; line-height: 1.5; box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+.dz-gate > div { flex: 1; min-width: 0; }
+.dz-gate a { flex-shrink: 0; padding: 7px 14px; border-radius: 999px; background: #0B5E1E; color: #fff; font-weight: 600; font-size: 13px; text-decoration: none; }
+.dz-gate button { flex-shrink: 0; background: none; border: none; cursor: pointer; font-size: 16px; color: var(--text-muted); }
+.auth-closed { margin: 0 0 10px; padding: 9px 12px; border-radius: 12px; background: rgba(212,175,55,0.14); border: 1px solid rgba(212,175,55,0.6); font-size: 13px; text-align: center; }
+/* ============ Hero banner on phones: nothing cut off ============ */
+@media (max-width: 600px) {
+  .hero-carousel { border-radius: 16px; }
+  .hero-slide { height: auto !important; min-height: 150px !important; padding: 18px 44px 32px !important; align-items: center !important; }
+  .hero-copy { min-width: 0; max-width: 100%; }
+  .hero-copy h2 { font-size: 20px !important; line-height: 1.2 !important; margin: 0 0 6px !important; overflow-wrap: anywhere; }
+  .hero-copy p { display: block !important; font-size: 12.5px !important; line-height: 1.4; margin: 0 0 10px !important; max-width: 100% !important; }
+  .hero-copy .btn, .hero-copy a { padding: 8px 16px !important; font-size: 13px !important; }
+  .hero-arrow { width: 26px; height: 26px; font-size: 16px; }
+  .hero-arrow.left { left: 6px; }
+  .hero-arrow.right { right: 6px; }
+}
+.auth-seg button.locked { opacity: 0.5; filter: grayscale(1); cursor: not-allowed; }

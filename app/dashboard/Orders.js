@@ -5,6 +5,7 @@ import OrderMessage from '../OrderMessage'
 import ReportThread from '../ReportThread'
 import PageLoader from '../PageLoader'
 import DeliveryTracker from '../DeliveryTracker'
+import HandoverUpload from './HandoverUpload'
 
 const statuses = ['pending', 'confirmed', 'processing', 'ready_for_delivery', 'completed', 'cancelled', 'refunded']
 
@@ -354,6 +355,7 @@ export default function Orders({ vendorId, onStatusChange }) {
                   onChange={(e) => updateStatus(order.id, e.target.value)}
                 >
                   {updatable.map((s) => <option key={s} value={s}>{statusLabels[s]}</option>)}
+                  
                 </select>
                 {order.status !== 'completed' && (
                   <button
@@ -365,6 +367,9 @@ export default function Orders({ vendorId, onStatusChange }) {
                     {busyId === order.id ? 'Cancelling...' : 'Cancel order'}
                   </button>
                 )}
+
+                <HandoverUpload orderId={order.id} />
+
               </>
             )}
           </div>
