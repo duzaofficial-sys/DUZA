@@ -78,6 +78,8 @@ export default function LoginPage() {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [sw, setSw] = useState(null)
+  const [sent, setSent] = useState('')
+  const [cooldown, setCooldown] = useState(0)
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -96,6 +98,11 @@ export default function LoginPage() {
       if (!rp && !s.signup_customers) setRole('vendor')
     }) 
   }, [])
+    useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = setTimeout(() => setCooldown(cooldown - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [cooldown])
 
   function saveRememberedEmail(value) {
     if (rememberEmail) {
@@ -112,7 +119,7 @@ export default function LoginPage() {
       return 'Too many attempts. Please wait a minute and try again.'
     }
     if (lower.includes('email not confirmed')) {
-      return 'This account still needs its email confirmed. Please contact the DUZA team.'
+      return 'Please confirm your email first. Open the link we sent you (check spam too). If you cannot find it, tap Create Account again with the same email, and we will send a new link.'
     }
     return text
   }
@@ -128,12 +135,8 @@ export default function LoginPage() {
     setMessage('')
   }
 
-  function handleSignUp() {
+  async function handleSignUp() {
     setMessage('')
-      if (sw && ((role === 'customer' && !sw.signup_customers) || (role === 'vendor' && !sw.signup_vendors))) {
-      setMessage(role === 'customer' ? 'Customer sign-up opens soon. DUZA is launching with shops first.' : 'New shop registration is paused for now. Please try again later.')
-      return
-    }
     const cleanEmail = email.trim().toLowerCase()
     if (!cleanEmail || !cleanEmail.includes('@')) {
       setMessage('Please enter a valid email address.')
@@ -147,9 +150,50 @@ export default function LoginPage() {
       setMessage('The two passwords do not match.')
       return
     }
+    if (sw && ((role === 'customer' && !sw.signup_customers) || (role === 'vendor' && !sw.signup_vendors))) {
+      setMessage(role === 'customer' ? 'Customer sign-up opens soon. DUZA is launching with shops first.' : 'New shop registration is paused for now. Please try again later.')
+      return
+    }
+    setBusy(true)
+    sessionStorage.removeItem('pendingSignup')
     saveRememberedEmail(cleanEmail)
-    sessionStorage.setItem('pendingSignup', JSON.stringify({ email: cleanEmail, password, role }))
-    router.push('/terms?role=' + role)
+    const { data, error } = await supabase.auth.signUp({
+      email: cleanEmail,
+      password,
+      options: { emailRedirectTo: window.location.origin + '/auth/callback?role=' + role, data: { signup_role: role } }
+    })
+    setBusy(false)
+    if (error) {
+      const text = (error.message || '').toLowerCase()
+      if (text.includes('database error saving new user')) setMessage('Sign-up is closed right now. Please try again later.')
+      else if (text.includes('already')) setMessage('This email already has a DUZA account. Please log in instead.')
+      else setMessage(friendlyError(error.message))
+      return
+    }
+    // Supabase hides whether an email is already registered. It answers with a user that has no identities.
+    if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setMessage('This email already has a DUZA account. Please log in instead.')
+      return
+    }
+    // If a session came back, confirmation is off, so go straight on to the terms
+    if (data && data.session) {
+      router.push('/terms?role=' + role)
+      return
+    }
+    setSent(cleanEmail)
+    setCooldown(60)
+  }
+
+  async function handleResend() {
+    if (cooldown > 0) return
+    setMessage('')
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: sent,
+      options: { emailRedirectTo: window.location.origin + '/auth/callback?role=' + role }
+    })
+    setMessage(error ? friendlyError(error.message) : 'We sent the email again. Please check your inbox and your spam folder.')
+    setCooldown(60)
   }
 
   async function handleLogin() {
@@ -235,6 +279,38 @@ export default function LoginPage() {
     }
   }
 
+  const googleOpen = !sw || (mode === 'signup'
+    ? (role === 'vendor' ? sw.signup_vendors : sw.signup_customers)
+    : (role === 'vendor' ? sw.login_vendors : sw.login_customers))
+  if (sent) {
+    return (
+      <div className="auth-page">
+        <div className="auth-swoosh a" />
+        <div className="auth-swoosh b" />
+        <div className="auth-wrap">
+          <div className="auth-logo">
+            <img src="/logo/logo-light.png" alt="DUZA" style={{ height: 64, width: 'auto', display: 'block', margin: '0 auto' }} />
+          </div>
+          <div className="auth-card" style={{ textAlign: 'center' }}>
+            <div style={{ fontSize: 44 }}>✉️</div>
+            <h1>Check your email</h1>
+            <p className="auth-lead">
+              We sent a confirmation link to <strong>{sent}</strong>. Open it to confirm your email address. After that you will accept the terms, and you are in.
+            </p>
+            <p className="auth-hint">Can't see it? Check your spam folder.</p>
+            <button type="button" className="auth-btn" onClick={handleResend} disabled={cooldown > 0}>
+              {cooldown > 0 ? 'Send again in ' + cooldown + 's' : 'Send the email again'}
+            </button>
+            {message && <p className="auth-msg">{message}</p>}
+            <div className="auth-links">
+              <p><a onClick={() => { setSent(''); setMessage('') }}>Use a different email</a></p>
+              <p>Already confirmed? <a onClick={() => { setSent(''); goMode('login') }}>Log in</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="auth-page">
@@ -356,14 +432,14 @@ export default function LoginPage() {
           {mode === 'signup' ? (
             <>
               <button type="button" className="auth-btn" onClick={handleSignUp}>Create Account</button>
-              <p className="auth-hint">Next you'll read and accept the terms. Your account is created when you accept.</p>
+              <p className="auth-hint">We'll email you a link to confirm your address. After that you'll accept the terms.</p>
             </>
           ) : (
             <button type="button" className="auth-btn" onClick={handleLogin} disabled={busy}>
               {busy ? 'Logging in...' : 'Log In'}
             </button>
                   )}
-        {(!sw || (sw.signup_customers && sw.signup_vendors)) && (
+        {googleOpen && (
           <>
             <div className="auth-or"><span>or continue with</span></div>
 
