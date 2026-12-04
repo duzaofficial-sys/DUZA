@@ -2,6 +2,9 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
 import WaitlistCard from './WaitlistCard'
+import HandoverCard from './HandoverCard'
+import InstallsCard from './InstallsCard'
+
 
 const rows = [
   { key: 'marketplace_open', icon: '🛍️', title: 'Marketplace open to customers', hint: 'Off: customers and visitors see the Coming soon page and nobody can place an order. Shops see a preview banner.' },
@@ -144,6 +147,8 @@ export default function AccessSwitches() {
         <input className="input" maxLength={200} value={note} disabled={locked} onChange={(e) => setNote(e.target.value)} />
         <button className="btn" onClick={() => save({ opening_note: note }, 'Note saved.')} disabled={busy || locked}>Save note</button>
       </div>
+<HandoverCard />
+<InstallsCard />
 <WaitlistCard />
       {msg && <p style={{ marginTop: 10, fontWeight: 600, color: msg.startsWith('Could') ? 'var(--danger)' : 'var(--success)' }}>{msg}</p>}
     </div>

@@ -18,6 +18,7 @@ import InstallPrompt from "../components/InstallPrompt";
 import PushPrompt from "./PushPrompt"
 import AccessGate from './AccessGate'
 import SplashSkip from './SplashSkip'
+import InstallTracker from './InstallTracker'
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -67,6 +68,7 @@ return (
         <ServiceWorkerRegister />
         <InstallPrompt />
         <PushPrompt />
+        <InstallTracker />      
       </body>
     </html>
   );

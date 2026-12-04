@@ -328,7 +328,8 @@ export const docs = {
           'Shops you follow.',
           'Phone alerts, if you turn them on: a device address (a code your phone or browser gives us), so we can send you notifications such as order updates and new arrivals.',
           'Waiting list: if you leave your email address on our "coming soon" page, we keep it so we can tell you when DUZA opens.',
-          'Technical information: pages you use and device and browser details, so we can keep DUZA working and secure.'
+          'Technical information: pages you use and device and browser details, so we can keep DUZA working and secure.',
+          'App use: if you open DUZA from your home screen icon, we record an anonymous device code and the type of device (iPhone, Android or computer), so we can count how many people use the app.'
         ]
       },
       {
